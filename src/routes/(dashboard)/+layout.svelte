@@ -31,9 +31,9 @@
 		label: 'Deployments',
 		icon: Rocket
 	};
-	// The administrator also has Terminal as the third tab and Deployments as the last.
+	// Deployments and Terminal are the third and fourth tabs, for the administrator only.
 	const links = $derived(
-		data.session ? [...publicLinks.toSpliced(2, 0, terminalLink), deploymentsLink] : publicLinks
+		data.session ? publicLinks.toSpliced(2, 0, deploymentsLink, terminalLink) : publicLinks
 	);
 
 	const isCurrent = (href: string) =>
