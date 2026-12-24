@@ -28,6 +28,24 @@ export interface AvailableOverview {
 
 export type Overview = AvailableOverview | { status: 'unavailable' };
 
+export type HistoryRange = '1h' | '24h' | '7d';
+
+export interface HistoryPoint {
+	at: string;
+	cpuPercent: number | null;
+	memoryPercent: number | null;
+	diskPercent: number | null;
+	receivedBytesPerSecond: number | null;
+	sentBytesPerSecond: number | null;
+}
+
+export interface History {
+	from: string;
+	to: string;
+	bucketSeconds: number;
+	points: HistoryPoint[];
+}
+
 export class ApiError extends Error {
 	constructor(readonly status: number) {
 		super(`Request failed (${status})`);
@@ -69,4 +87,9 @@ export async function logout(): Promise<void> {
 export async function getOverview(): Promise<Overview> {
 	const response = await request('/monitoring/overview', fetch);
 	return (await response.json()) as Overview;
+}
+
+export async function getHistory(range: HistoryRange): Promise<History> {
+	const response = await request(`/monitoring/history?range=${range}`, fetch);
+	return (await response.json()) as History;
 }

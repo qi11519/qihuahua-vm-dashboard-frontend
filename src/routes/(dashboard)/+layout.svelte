@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import ChartLine from '@lucide/svelte/icons/chart-line';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { logout } from '#lib/api.ts';
@@ -8,6 +10,11 @@
 
 	let { data, children }: LayoutProps = $props();
 	let logoutFailed = $state(false);
+
+	const links = [
+		{ href: resolve('/(dashboard)/dashboard'), label: 'Overview', icon: LayoutDashboard },
+		{ href: resolve('/(dashboard)/monitoring'), label: 'Monitoring', icon: ChartLine }
+	];
 
 	async function handleLogout() {
 		logoutFailed = false;
@@ -26,15 +33,17 @@
 	>
 		<div class="flex items-center gap-4 md:flex-col md:items-stretch md:gap-6">
 			<p class="font-semibold md:px-3">Qihuahua VM</p>
-			<nav aria-label="Main">
-				<a
-					href={resolve('/(dashboard)/dashboard')}
-					aria-current="page"
-					class="flex items-center gap-2 rounded-lg bg-accent/15 px-3 py-2 text-sm"
-				>
-					<LayoutDashboard size={16} />
-					Overview
-				</a>
+			<nav aria-label="Main" class="flex gap-1 md:flex-col">
+				{#each links as { href, label, icon: Icon } (href)}
+					<a
+						{href}
+						aria-current={page.url.pathname === href ? 'page' : undefined}
+						class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line aria-[current=page]:bg-accent/15"
+					>
+						<Icon size={16} />
+						<span class="max-sm:sr-only">{label}</span>
+					</a>
+				{/each}
 			</nav>
 		</div>
 		<div class="text-sm">

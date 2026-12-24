@@ -28,6 +28,26 @@ const malaysiaTime = new Intl.DateTimeFormat('en-GB', {
 	second: '2-digit'
 });
 
-export function formatTime(iso: string): string {
-	return malaysiaTime.format(new Date(iso));
+const malaysiaClock = new Intl.DateTimeFormat('en-GB', {
+	timeZone: 'Asia/Kuala_Lumpur',
+	hour: '2-digit',
+	minute: '2-digit'
+});
+
+const malaysiaDay = new Intl.DateTimeFormat('en-GB', {
+	timeZone: 'Asia/Kuala_Lumpur',
+	day: 'numeric',
+	month: 'short'
+});
+
+export function formatTime(time: string | number): string {
+	return malaysiaTime.format(new Date(time));
+}
+
+export function formatClock(time: number): string {
+	return malaysiaClock.format(time);
+}
+
+export function formatDay(time: number): string {
+	return malaysiaDay.format(time);
 }
