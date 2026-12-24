@@ -9,6 +9,7 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import SquareTerminal from '@lucide/svelte/icons/square-terminal';
 	import { logout } from '#lib/api.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -35,6 +36,7 @@
 		try {
 			await logout();
 			await goto(resolve('/(dashboard)/dashboard'), { refreshAll: true });
+			toast.show('Logged out');
 		} catch {
 			logoutFailed = true;
 		}

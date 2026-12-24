@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ApiError, login } from '#lib/api.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	let username = $state('');
 	let password = $state('');
@@ -21,6 +22,7 @@
 		try {
 			await login(username, password);
 			await goto(resolve('/(dashboard)/dashboard'), { refreshAll: true });
+			toast.show('Logged in');
 		} catch (error) {
 			password = '';
 			problem =
