@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatDuration, formatTime, orNoReading, playersOnline } from './format';
+import {
+	formatPlanGigabytes,
+	formatBytes,
+	formatDuration,
+	formatTime,
+	orNoReading,
+	playersOnline
+} from './format';
 
 describe('format', () => {
 	it('shows sizes in readable units', () => {
@@ -25,5 +32,12 @@ describe('format', () => {
 		expect(playersOnline(null)).toBe('Player count unavailable');
 		expect(playersOnline([])).toBe('Nobody online');
 		expect(playersOnline(['One'])).toBe('1 player online');
+	});
+});
+
+describe('formatPlanGigabytes', () => {
+	it('counts like hosting plans do', () => {
+		expect(formatPlanGigabytes(2_000e9)).toBe('2,000 GB');
+		expect(formatPlanGigabytes(12.34e9)).toBe('12.3 GB');
 	});
 });

@@ -10,6 +10,12 @@ export function formatBytes(bytes: number): string {
 	return `${value.toFixed(unit === 0 || value >= 100 ? 0 : 1)} ${units[unit]}`;
 }
 
+/** Hosting plans count 1 GB as 1,000,000,000 bytes. */
+export function formatPlanGigabytes(bytes: number): string {
+	const gigabytes = bytes / 1e9;
+	return `${gigabytes.toLocaleString('en-GB', { maximumFractionDigits: gigabytes < 100 ? 1 : 0 })} GB`;
+}
+
 export function formatDuration(seconds: number): string {
 	const minutes = Math.floor(seconds / 60);
 	const hours = Math.floor(minutes / 60);

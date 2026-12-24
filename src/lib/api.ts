@@ -68,6 +68,29 @@ export interface GameServer {
 export type GameServers =
 	{ status: 'available'; collectedAt: string; servers: GameServer[] } | { status: 'unavailable' };
 
+export type BackupState = 'ok' | 'late' | 'failed' | 'none' | 'unknown';
+
+export interface Backup {
+	id: string;
+	name: string;
+	state: BackupState;
+	savedAt: string | null;
+	sizeBytes: number | null;
+}
+
+export interface Traffic {
+	receivedBytes: number;
+	sentBytes: number;
+	limitBytes: number;
+	countedSince: string;
+}
+
+/** Null means there is no reading. */
+export interface AdminOverview {
+	backups: Backup[] | null;
+	traffic: Traffic | null;
+}
+
 export interface LogEntry {
 	id: number;
 	at: string;
@@ -141,6 +164,12 @@ export async function getGameHistory(
 	const path = `/public/games/${encodeURIComponent(id)}/history?range=${range}`;
 	const response = await request(path, fetch);
 	return (await response.json()) as History<GameHistoryPoint>;
+}
+
+/** Admin only. */
+export async function getAdminOverview(): Promise<AdminOverview> {
+	const response = await request('/admin/overview', fetch);
+	return (await response.json()) as AdminOverview;
 }
 
 async function readLogs(
