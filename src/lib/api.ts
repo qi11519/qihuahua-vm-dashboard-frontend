@@ -39,11 +39,46 @@ export interface HistoryPoint {
 	sentBytesPerSecond: number | null;
 }
 
-export interface History {
+export interface GameHistoryPoint {
+	at: string;
+	cpuPercent: number | null;
+	memoryBytes: number | null;
+	playerCount: number | null;
+}
+
+export interface History<Point = HistoryPoint> {
 	from: string;
 	to: string;
 	bucketSeconds: number;
-	points: HistoryPoint[];
+	points: Point[];
+}
+
+/** Null means the value could not be measured. */
+export interface GameServer {
+	id: string;
+	name: string;
+	state: ServiceState;
+	runningSince: string | null;
+	cpuPercent: number | null;
+	memoryBytes: number | null;
+	players: string[] | null;
+	lastSavedAt: string | null;
+}
+
+export type GameServers =
+	{ status: 'available'; collectedAt: string; servers: GameServer[] } | { status: 'unavailable' };
+
+export interface LogEntry {
+	id: number;
+	at: string;
+	level: 'info' | 'warning' | 'error';
+	text: string;
+}
+
+export interface LogPage {
+	/** Changes when the backend restarts. */
+	instance: string;
+	entries: LogEntry[];
 }
 
 export class ApiError extends Error {
@@ -53,7 +88,7 @@ export class ApiError extends Error {
 }
 
 async function request(path: string, fetcher: typeof fetch, init?: RequestInit): Promise<Response> {
-	const response = await fetcher(`/api/admin${path}`, {
+	const response = await fetcher(`/api${path}`, {
 		...init,
 		signal: AbortSignal.timeout(10_000)
 	});
@@ -64,7 +99,7 @@ async function request(path: string, fetcher: typeof fetch, init?: RequestInit):
 /** Returns undefined when nobody is logged in. */
 export async function getSession(fetcher: typeof fetch = fetch): Promise<Session | undefined> {
 	try {
-		const response = await request('/auth/session', fetcher);
+		const response = await request('/admin/auth/session', fetcher);
 		return (await response.json()) as Session;
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) return undefined;
@@ -73,7 +108,7 @@ export async function getSession(fetcher: typeof fetch = fetch): Promise<Session
 }
 
 export async function login(username: string, password: string): Promise<void> {
-	await request('/auth/login', fetch, {
+	await request('/admin/auth/login', fetch, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ username, password })
@@ -81,15 +116,54 @@ export async function login(username: string, password: string): Promise<void> {
 }
 
 export async function logout(): Promise<void> {
-	await request('/auth/logout', fetch, { method: 'POST' });
+	await request('/admin/auth/logout', fetch, { method: 'POST' });
 }
 
 export async function getOverview(): Promise<Overview> {
-	const response = await request('/monitoring/overview', fetch);
+	const response = await request('/public/overview', fetch);
 	return (await response.json()) as Overview;
 }
 
 export async function getHistory(range: HistoryRange): Promise<History> {
-	const response = await request(`/monitoring/history?range=${range}`, fetch);
+	const response = await request(`/public/history?range=${range}`, fetch);
 	return (await response.json()) as History;
+}
+
+export async function getGameServers(): Promise<GameServers> {
+	const response = await request('/public/games', fetch);
+	return (await response.json()) as GameServers;
+}
+
+export async function getGameHistory(
+	id: string,
+	range: HistoryRange
+): Promise<History<GameHistoryPoint>> {
+	const path = `/public/games/${encodeURIComponent(id)}/history?range=${range}`;
+	const response = await request(path, fetch);
+	return (await response.json()) as History<GameHistoryPoint>;
+}
+
+async function readLogs(
+	path: string,
+	instance: string | undefined,
+	afterId: number
+): Promise<LogPage> {
+	const query = new URLSearchParams({ after: String(afterId) });
+	if (instance) query.set('instance', instance);
+	const response = await request(`${path}?${query}`, fetch);
+	return (await response.json()) as LogPage;
+}
+
+/** Admin only. */
+export function getLogs(instance: string | undefined, afterId: number): Promise<LogPage> {
+	return readLogs('/admin/logs', instance, afterId);
+}
+
+/** Admin only. */
+export function getGameLogs(
+	id: string,
+	instance: string | undefined,
+	afterId: number
+): Promise<LogPage> {
+	return readLogs(`/admin/games/${encodeURIComponent(id)}/logs`, instance, afterId);
 }

@@ -51,3 +51,17 @@ export function formatClock(time: number): string {
 export function formatDay(time: number): string {
 	return malaysiaDay.format(time);
 }
+
+export function formatPercent(value: number): string {
+	return `${value.toFixed(value > 0 && value < 10 ? 1 : 0)}%`;
+}
+
+export function orNoReading(value: number | null, format: (value: number) => string): string {
+	return value === null ? 'No reading' : format(value);
+}
+
+export function playersOnline(players: string[] | null): string {
+	if (!players) return 'Player count unavailable';
+	if (players.length === 0) return 'Nobody online';
+	return `${players.length} ${players.length === 1 ? 'player' : 'players'} online`;
+}

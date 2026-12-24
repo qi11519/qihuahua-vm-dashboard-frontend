@@ -3,24 +3,38 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ChartLine from '@lucide/svelte/icons/chart-line';
+	import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+	import LogIn from '@lucide/svelte/icons/log-in';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import SquareTerminal from '@lucide/svelte/icons/square-terminal';
 	import { logout } from '#lib/api.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 	let logoutFailed = $state(false);
 
-	const links = [
+	const publicLinks = [
 		{ href: resolve('/(dashboard)/dashboard'), label: 'Overview', icon: LayoutDashboard },
-		{ href: resolve('/(dashboard)/monitoring'), label: 'Monitoring', icon: ChartLine }
+		{ href: resolve('/(dashboard)/monitoring'), label: 'Monitoring', icon: ChartLine },
+		{ href: resolve('/(dashboard)/game-servers'), label: 'Game Servers', icon: Gamepad2 }
 	];
+	const terminalLink = {
+		href: resolve('/(dashboard)/terminal'),
+		label: 'Terminal',
+		icon: SquareTerminal
+	};
+	// Terminal is the third tab, for the administrator only.
+	const links = $derived(data.session ? publicLinks.toSpliced(2, 0, terminalLink) : publicLinks);
+
+	const isCurrent = (href: string) =>
+		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 
 	async function handleLogout() {
 		logoutFailed = false;
 		try {
 			await logout();
-			await goto(resolve('/login'));
+			await goto(resolve('/(dashboard)/dashboard'), { refreshAll: true });
 		} catch {
 			logoutFailed = true;
 		}
@@ -37,7 +51,7 @@
 				{#each links as { href, label, icon: Icon } (href)}
 					<a
 						{href}
-						aria-current={page.url.pathname === href ? 'page' : undefined}
+						aria-current={isCurrent(href) ? 'page' : undefined}
 						class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line aria-[current=page]:bg-accent/15"
 					>
 						<Icon size={16} />
@@ -47,14 +61,24 @@
 			</nav>
 		</div>
 		<div class="text-sm">
-			<p class="hidden truncate px-3 pb-2 text-muted md:block">{data.session.username}</p>
-			<button
-				onclick={handleLogout}
-				class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-line"
-			>
-				<LogOut size={16} />
-				Log out
-			</button>
+			{#if data.session}
+				<p class="hidden truncate px-3 pb-2 text-muted md:block">{data.session.username}</p>
+				<button
+					onclick={handleLogout}
+					class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 hover:bg-line"
+				>
+					<LogOut size={16} />
+					<span class="max-sm:sr-only">Log out</span>
+				</button>
+			{:else}
+				<a
+					href={resolve('/login')}
+					class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-line"
+				>
+					<LogIn size={16} />
+					<span class="max-sm:sr-only">Admin login</span>
+				</a>
+			{/if}
 			{#if logoutFailed}
 				<p role="alert" class="px-3 pt-2">Could not log out. Try again.</p>
 			{/if}

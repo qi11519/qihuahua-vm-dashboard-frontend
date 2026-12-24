@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestIndex, niceMaxBytes, splitAtGaps } from './chart';
+import { nearestIndex, niceMaxBytes, niceMaxCount, splitAtGaps } from './chart';
 
 describe('chart', () => {
 	it('breaks the line where readings are missing or unknown', () => {
@@ -15,6 +15,7 @@ describe('chart', () => {
 		expect(niceMaxBytes(0)).toBe(1024);
 		expect(niceMaxBytes(130 * 1024)).toBe(200 * 1024);
 		expect(niceMaxBytes(3 * 1024 ** 2)).toBe(5 * 1024 ** 2);
+		expect([0, 2, 3].map(niceMaxCount)).toEqual([2, 2, 4]);
 	});
 
 	it('finds the closest reading', () => {

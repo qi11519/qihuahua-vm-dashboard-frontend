@@ -4,9 +4,12 @@ The web interface for a personal dashboard that monitors and manages a self-host
 
 ## Features
 
-- **Admin login:** private pages open only after logging in.
+- **Visitor view:** anyone can open the server overview, history and game servers.
+- **Admin view:** logging in adds the private pages and logs.
 - **Server overview:** live CPU, memory, disk, network, uptime and service status.
 - **Monitoring history:** CPU, memory, disk and network charts for the past hour, day or 7 days.
+- **Terminal:** a live, read-only view of the backend's messages, for the administrator.
+- **Game servers:** a list of game servers, each with its own page for players, CPU, memory and history.
 
 ## Built with
 

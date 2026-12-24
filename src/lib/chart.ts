@@ -1,3 +1,5 @@
+import type { History } from './api.ts';
+
 export interface ChartPoint {
 	time: number;
 	value: number | null;
@@ -36,4 +38,19 @@ export function nearestIndex(times: number[], target: number): number {
 		}
 	});
 	return best;
+}
+
+/** Rounds up to an even whole number, so the middle of the scale is whole too. */
+export function niceMaxCount(highest: number): number {
+	return Math.max(2, Math.ceil(highest / 2) * 2);
+}
+
+/** The time settings shared by every chart of one history. */
+export function chartPeriod({ from, to, bucketSeconds, points }: History<{ at: string }>) {
+	return {
+		times: points.map(({ at }) => Date.parse(at)),
+		from: Date.parse(from),
+		to: Date.parse(to),
+		bucketMs: bucketSeconds * 1000
+	};
 }

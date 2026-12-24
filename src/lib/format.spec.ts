@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatDuration, formatTime } from './format';
+import { formatBytes, formatDuration, formatTime, orNoReading, playersOnline } from './format';
 
 describe('format', () => {
 	it('shows sizes in readable units', () => {
@@ -17,5 +17,13 @@ describe('format', () => {
 
 	it('shows Malaysia time whatever the device timezone is', () => {
 		expect(formatTime('2026-12-24T16:30:05.000Z')).toBe('25 Dec, 00:30:05');
+	});
+
+	it('never shows unknown values as zero', () => {
+		expect(orNoReading(null, String)).toBe('No reading');
+		expect(orNoReading(0, String)).toBe('0');
+		expect(playersOnline(null)).toBe('Player count unavailable');
+		expect(playersOnline([])).toBe('Nobody online');
+		expect(playersOnline(['One'])).toBe('1 player online');
 	});
 });

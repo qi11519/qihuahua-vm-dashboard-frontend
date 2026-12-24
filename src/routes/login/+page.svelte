@@ -20,7 +20,7 @@
 		problem = undefined;
 		try {
 			await login(username, password);
-			await goto(resolve('/(dashboard)/dashboard'));
+			await goto(resolve('/(dashboard)/dashboard'), { refreshAll: true });
 		} catch (error) {
 			password = '';
 			problem =
@@ -44,7 +44,7 @@
 	>
 		<div>
 			<h1 class="text-xl font-semibold">Qihuahua VM</h1>
-			<p class="mt-1 text-sm text-muted">Log in to open the dashboard.</p>
+			<p class="mt-1 text-sm text-muted">Log in as the administrator.</p>
 		</div>
 		<label class="block text-sm">
 			Username
@@ -69,5 +69,11 @@
 		>
 			{busy ? 'Logging in…' : 'Log in'}
 		</button>
+		<a
+			href={resolve('/(dashboard)/dashboard')}
+			class="block text-center text-sm text-muted hover:text-ink"
+		>
+			Back to the dashboard
+		</a>
 	</form>
 </main>

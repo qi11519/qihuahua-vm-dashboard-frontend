@@ -1,53 +1,34 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Cpu from '@lucide/svelte/icons/cpu';
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
 	import MemoryStick from '@lucide/svelte/icons/memory-stick';
 	import Network from '@lucide/svelte/icons/network';
-	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
-	import { ApiError, getOverview, type AvailableOverview } from '#lib/api.ts';
+	import { getOverview, type AvailableOverview } from '#lib/api.ts';
+	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
 	import { formatBytes, formatDuration, formatTime } from '#lib/format.ts';
-
-	const REFRESH_MS = 5_000;
+	import { startPolling } from '#lib/polling.ts';
 
 	let overview = $state<AvailableOverview>();
 	let problem = $state<string>();
 
-	$effect(() => {
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		let active = true;
-
-		async function refresh() {
-			try {
-				const result = await getOverview();
-				if (!active) return;
+	$effect(() =>
+		startPolling({
+			load: getOverview,
+			everyMs: 5_000,
+			onResult: (result) => {
 				if (result.status === 'available') {
 					overview = result;
 					problem = undefined;
 				} else {
 					problem = 'The server is not sending readings right now.';
 				}
-			} catch (error) {
-				if (!active) return;
-				if (error instanceof ApiError && error.status === 401) {
-					await goto(resolve('/login'));
-					return;
-				}
-				problem = 'The backend is not responding.';
-			}
-			timer = setTimeout(() => void refresh(), REFRESH_MS);
-		}
-
-		void refresh();
-		return () => {
-			active = false;
-			clearTimeout(timer);
-		};
-	});
+			},
+			onProblem: () => (problem = 'The backend is not responding.')
+		})
+	);
 
 	const memoryUsed = $derived(
 		overview?.memory ? overview.memory.totalBytes - overview.memory.availableBytes : null
@@ -64,11 +45,7 @@
 </header>
 
 {#if problem}
-	<p role="alert" class="mb-6 flex gap-2 rounded-xl border border-line bg-surface p-4 text-sm">
-		<span class="text-warning"><TriangleAlert size={18} /></span>
-		{problem}
-		{overview ? 'Showing the last known values.' : ''} Trying again automatically.
-	</p>
+	<ProblemNotice text={overview ? `${problem} Showing the last known values.` : problem} />
 {/if}
 
 {#if overview}
