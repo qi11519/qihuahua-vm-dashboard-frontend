@@ -10,6 +10,7 @@ The web interface for a personal dashboard that monitors and manages a self-host
 - **Monitoring history:** CPU, memory, disk and network charts for the past hour, day or 7 days.
 - **Game server controls:** start, stop and restart a game server and copy its game ID, for the administrator.
 - **Backups and traffic:** backup status and monthly traffic use, for the administrator.
+- **Deployments:** live progress and recent results of the project's own releases, for the administrator.
 - **Terminal:** a live, read-only view of the backend's messages, for the administrator.
 - **Game servers:** a list of game servers, each with its own page for players, CPU, memory and history.
 

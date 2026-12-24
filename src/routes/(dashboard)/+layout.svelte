@@ -7,6 +7,7 @@
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import Rocket from '@lucide/svelte/icons/rocket';
 	import SquareTerminal from '@lucide/svelte/icons/square-terminal';
 	import { logout } from '#lib/api.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -25,8 +26,15 @@
 		label: 'Terminal',
 		icon: SquareTerminal
 	};
-	// Terminal is the third tab, for the administrator only.
-	const links = $derived(data.session ? publicLinks.toSpliced(2, 0, terminalLink) : publicLinks);
+	const deploymentsLink = {
+		href: resolve('/(dashboard)/deployments'),
+		label: 'Deployments',
+		icon: Rocket
+	};
+	// The administrator also has Terminal as the third tab and Deployments as the last.
+	const links = $derived(
+		data.session ? [...publicLinks.toSpliced(2, 0, terminalLink), deploymentsLink] : publicLinks
+	);
 
 	const isCurrent = (href: string) =>
 		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
@@ -54,7 +62,7 @@
 					<a
 						{href}
 						aria-current={isCurrent(href) ? 'page' : undefined}
-						class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line aria-[current=page]:bg-accent/15"
+						class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-line aria-[current=page]:bg-accent/15 max-sm:px-2"
 					>
 						<Icon size={16} />
 						<span class="max-sm:sr-only">{label}</span>

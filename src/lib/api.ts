@@ -172,6 +172,39 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 	return (await response.json()) as AdminOverview;
 }
 
+export type StepState = 'pending' | 'running' | 'waiting' | 'done' | 'failed' | 'skipped';
+export type ReleaseState = 'running' | 'waiting' | 'live' | 'failed' | 'cancelled';
+
+export interface Release {
+	id: number;
+	title: string;
+	commit: string;
+	state: ReleaseState;
+	startedAt: string;
+	finishedAt: string | null;
+	url: string;
+}
+
+export interface Project {
+	id: string;
+	name: string;
+	/** Newest first. Null means GitHub could not be read. */
+	releases: Release[] | null;
+	steps: { name: string; state: StepState }[];
+}
+
+export interface Deployments {
+	checkedAt: string | null;
+	stale: boolean;
+	projects: Project[];
+}
+
+/** Admin only. */
+export async function getDeployments(fresh = false): Promise<Deployments> {
+	const response = await request(`/admin/deployments${fresh ? '?fresh=1' : ''}`, fetch, undefined);
+	return (await response.json()) as Deployments;
+}
+
 export type GameAction = 'start' | 'stop' | 'restart';
 export type ActionOutcome = 'done' | 'backup-failed' | 'busy' | 'failed' | 'unknown';
 
