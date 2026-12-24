@@ -16,6 +16,7 @@
 		type HistoryRange
 	} from '#lib/api.ts';
 	import { chartPeriod, niceMaxBytes, niceMaxCount } from '#lib/chart.ts';
+	import GameControls from '#lib/components/GameControls.svelte';
 	import HistoryTable from '#lib/components/HistoryTable.svelte';
 	import LineChart from '#lib/components/LineChart.svelte';
 	import LogScreen from '#lib/components/LogScreen.svelte';
@@ -117,6 +118,12 @@
 			<p class="text-sm text-muted">Updated {formatTime(updatedAt)}</p>
 		{/if}
 	</header>
+
+	{#if data.session}
+		{#key server.id}
+			<GameControls {server} />
+		{/key}
+	{/if}
 
 	<div class={['grid gap-4 sm:grid-cols-2 xl:grid-cols-3', problem && 'opacity-60']}>
 		<StatCard

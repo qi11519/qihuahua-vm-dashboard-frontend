@@ -172,6 +172,38 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 	return (await response.json()) as AdminOverview;
 }
 
+export type GameAction = 'start' | 'stop' | 'restart';
+export type ActionOutcome = 'done' | 'backup-failed' | 'busy' | 'failed' | 'unknown';
+
+export interface ControlStatus {
+	/** False on a development backend, which never controls the real game. */
+	enabled: boolean;
+	running: { action: GameAction; startedAt: string } | null;
+	last: { action: GameAction; outcome: ActionOutcome; finishedAt: string } | null;
+}
+
+/** Admin only. */
+export async function getControlStatus(id: string): Promise<ControlStatus> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/control`, fetch);
+	return (await response.json()) as ControlStatus;
+}
+
+/** Admin only. Answers at once; the action goes on in the background. */
+export async function startGameAction(id: string, action: GameAction): Promise<ControlStatus> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/actions`, fetch, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ action })
+	});
+	return (await response.json()) as ControlStatus;
+}
+
+/** Admin only. Null if the game has none. */
+export async function getGameId(id: string): Promise<string | null> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/game-id`, fetch);
+	return ((await response.json()) as { gameId: string | null }).gameId;
+}
+
 async function readLogs(
 	path: string,
 	instance: string | undefined,
