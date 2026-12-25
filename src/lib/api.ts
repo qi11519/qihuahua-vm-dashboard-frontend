@@ -243,6 +243,37 @@ export async function getGameHistory(
 	return (await response.json()) as History<GameHistoryPoint>;
 }
 
+export interface Announcement {
+	message: string;
+	style: 'info' | 'warning';
+	postedAt: string;
+	/** Null means it stays until it is removed. */
+	expiresAt: string | null;
+}
+
+export async function getAnnouncement(): Promise<Announcement | null> {
+	const response = await request('/public/announcement', fetch);
+	return ((await response.json()) as { announcement: Announcement | null }).announcement;
+}
+
+/** Admin only. Replaces the current one. */
+export async function postAnnouncement(
+	message: string,
+	style: Announcement['style'],
+	hours: number | null
+): Promise<void> {
+	await request('/admin/announcement', fetch, {
+		method: 'PUT',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ message, style, hours })
+	});
+}
+
+/** Admin only. */
+export async function removeAnnouncement(): Promise<void> {
+	await request('/admin/announcement', fetch, { method: 'DELETE' });
+}
+
 /** The past 30 days, newest first. */
 export async function getGameOutages(id: string): Promise<{ outages: GameOutage[] }> {
 	const response = await request(`/public/games/${encodeURIComponent(id)}/outages`, fetch);

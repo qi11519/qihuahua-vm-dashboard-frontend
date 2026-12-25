@@ -14,6 +14,7 @@
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import X from '@lucide/svelte/icons/x';
 	import { logout } from '#lib/api.ts';
+	import AnnouncementBox from '#lib/components/AnnouncementBox.svelte';
 	import { toast } from '#lib/toast.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -105,6 +106,7 @@
 		</div>
 	</aside>
 	<main class="min-w-0 flex-1 p-4 md:p-6">
+		<AnnouncementBox />
 		{@render children()}
 	</main>
 </div>
