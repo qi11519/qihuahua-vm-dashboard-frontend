@@ -27,6 +27,7 @@
 	import RangePicker from '#lib/components/RangePicker.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
+	import WorldBackups from '#lib/components/WorldBackups.svelte';
 	import {
 		formatBytes,
 		formatDuration,
@@ -249,6 +250,9 @@
 
 	{#key server.id}
 		<GameDowntime id={server.id} />
+		{#if data.session}
+			<WorldBackups {server} />
+		{/if}
 	{/key}
 
 	{#if data.session}

@@ -34,11 +34,18 @@
 			doing: 'Backing up the world, then restarting…',
 			done: 'restarted'
 		},
+		restore: {
+			label: 'Restore',
+			doing: 'Backing up the world, then restoring the older one. This can take a few minutes…',
+			done: 'world restored'
+		},
 		reboot: { label: 'Reboot', doing: 'Rebooting the VM…', done: 'rebooted' }
 	};
 	const problems = {
 		'backup-failed': 'The world backup failed, so nothing was changed.',
 		busy: 'Another action was still running.',
+		invalid: 'This backup is missing or damaged, so nothing was changed.',
+		undone: 'The restored world did not load, so the world from before is back.',
 		failed: 'The server did not respond as expected. Check its status.',
 		unknown: 'No answer from the server. Check its status.'
 	};

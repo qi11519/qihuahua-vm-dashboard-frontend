@@ -31,6 +31,9 @@
 		'backup-failed': 'The world backup failed, so the VM was not rebooted.',
 		busy: 'An update, release or other action is running. Try again later.',
 		failed: 'The VM could not be rebooted. Check that Core Keeper is running.',
+		// Only for restoring a world.
+		invalid: 'The VM could not be rebooted. Check that Core Keeper is running.',
+		undone: 'The VM could not be rebooted. Check that Core Keeper is running.',
 		unknown: 'No answer from the VM. Check its status.'
 	};
 

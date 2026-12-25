@@ -144,6 +144,7 @@ export type OutageCause =
 	| 'closed'
 	| 'vm'
 	| 'admin'
+	| 'restore'
 	| 'unknown';
 
 export interface Outage {
@@ -306,8 +307,35 @@ export async function getGameMemory(id: string): Promise<GameMemory> {
 }
 
 export type GameAction = 'start' | 'stop' | 'restart';
-export type ControlAction = GameAction | 'reboot';
-export type ActionOutcome = 'done' | 'backup-failed' | 'busy' | 'failed' | 'unknown';
+export type ControlAction = GameAction | 'reboot' | 'restore';
+export type ActionOutcome =
+	'done' | 'backup-failed' | 'busy' | 'failed' | 'invalid' | 'undone' | 'unknown';
+
+export interface WorldBackup {
+	id: string;
+	savedAt: string;
+	sizeBytes: number;
+}
+
+/** Admin only. The past 7 days, newest first. Null while the VM sends no readings. */
+export async function getWorldBackups(id: string): Promise<{ backups: WorldBackup[] | null }> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/backups`, fetch);
+	return (await response.json()) as { backups: WorldBackup[] | null };
+}
+
+/** Admin only. Answers at once; the restore goes on in the background. */
+export async function restoreWorld(
+	id: string,
+	backupId: string,
+	confirm: string
+): Promise<ControlStatus> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/restore`, fetch, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ backupId, confirm })
+	});
+	return (await response.json()) as ControlStatus;
+}
 
 export interface ControlStatus {
 	/** False on a development backend, which never controls the real game. */

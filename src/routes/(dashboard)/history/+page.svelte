@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getOutages, type Outage, type OutageHistory, type OutageTarget } from '#lib/api.ts';
+	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import CircleHelp from '@lucide/svelte/icons/circle-question-mark';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import Hand from '@lucide/svelte/icons/hand';
@@ -48,6 +49,7 @@
 		closed: 'Nobody could join: the game had closed',
 		vm: 'VM was off or rebooted',
 		admin: 'Stopped from this dashboard',
+		restore: 'World restored from a backup',
 		unknown: 'Unknown'
 	};
 
@@ -61,6 +63,7 @@
 		closed: { icon: CircleX, color: 'text-critical' },
 		vm: { icon: Power, color: 'text-muted' },
 		admin: { icon: Hand, color: 'text-good' },
+		restore: { icon: ArchiveRestore, color: 'text-good' },
 		unknown: { icon: CircleHelp, color: 'text-warning' }
 	};
 
