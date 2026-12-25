@@ -34,19 +34,22 @@ export function formatShortDuration(seconds: number): string {
 	return formatDuration(whole);
 }
 
+/** Written like 6:05pm. The device's language must not change that. */
+const twelveHours = { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' } as const;
+const joinPeriod = (text: string) =>
+	text.replace(/\s[ap]\.?m\.?$/i, (end) => end.replace(/[\s.]/g, '').toLowerCase());
+
 const malaysiaTime = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Asia/Kuala_Lumpur',
 	day: 'numeric',
 	month: 'short',
-	hour: '2-digit',
-	minute: '2-digit',
+	...twelveHours,
 	second: '2-digit'
 });
 
 const malaysiaClock = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Asia/Kuala_Lumpur',
-	hour: '2-digit',
-	minute: '2-digit'
+	...twelveHours
 });
 
 const malaysiaDay = new Intl.DateTimeFormat('en-GB', {
@@ -56,11 +59,11 @@ const malaysiaDay = new Intl.DateTimeFormat('en-GB', {
 });
 
 export function formatTime(time: string | number): string {
-	return malaysiaTime.format(new Date(time));
+	return joinPeriod(malaysiaTime.format(new Date(time)));
 }
 
 export function formatClock(time: number): string {
-	return malaysiaClock.format(time);
+	return joinPeriod(malaysiaClock.format(time));
 }
 
 export function formatDay(time: number): string {

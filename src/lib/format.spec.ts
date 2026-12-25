@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	formatPlanGigabytes,
 	formatBytes,
+	formatClock,
 	formatDuration,
 	formatTime,
 	orNoReading,
@@ -23,7 +24,9 @@ describe('format', () => {
 	});
 
 	it('shows Malaysia time whatever the device timezone is', () => {
-		expect(formatTime('2026-12-24T16:30:05.000Z')).toBe('25 Dec, 00:30:05');
+		expect(formatTime('2026-12-24T16:30:05.000Z')).toBe('25 Dec, 12:30:05am');
+		expect(formatTime('2026-12-24T04:05:09.000Z')).toBe('24 Dec, 12:05:09pm');
+		expect(formatClock(Date.parse('2026-12-24T22:00:00.000Z'))).toBe('6:00am');
 	});
 
 	it('never shows unknown values as zero', () => {

@@ -27,7 +27,7 @@
 		<li class="flex gap-3">
 			<time
 				datetime={at}
-				class="w-22 shrink-0 text-right text-sm text-muted tabular-nums max-sm:hidden"
+				class="w-28 shrink-0 text-right text-sm text-muted tabular-nums max-sm:hidden"
 			>
 				{formatDay(Date.parse(at))}
 				{formatClock(Date.parse(at))}
