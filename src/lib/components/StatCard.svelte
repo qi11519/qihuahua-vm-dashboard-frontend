@@ -14,19 +14,19 @@
 	let { label, icon: Icon, value, detail, percent }: Props = $props();
 </script>
 
-<section class="rounded-xl border border-line bg-surface p-5">
+<section class="min-w-0 rounded-xl border border-line bg-surface p-4 max-sm:p-3">
 	<h2 class="flex items-center gap-2 text-sm text-muted">
 		<Icon size={16} />
 		{label}
 	</h2>
 	{#if value === null}
-		<p class="mt-3 text-xl text-muted">Unavailable</p>
+		<p class="mt-1.5 text-lg text-muted">Unavailable</p>
 	{:else}
-		<p class="mt-3 text-3xl font-semibold">{value}</p>
+		<p class="mt-1.5 text-xl font-semibold sm:text-2xl">{value}</p>
 	{/if}
 	{#if percent != null}
 		<div
-			class="mt-4 h-2 overflow-hidden rounded bg-accent/20"
+			class="mt-2.5 h-1.5 overflow-hidden rounded bg-accent/20"
 			role="meter"
 			aria-label={label}
 			aria-valuemin={0}
@@ -37,6 +37,6 @@
 		</div>
 	{/if}
 	{#if detail}
-		<p class="mt-3 text-sm text-muted">{detail}</p>
+		<p class="mt-2 text-xs text-muted">{detail}</p>
 	{/if}
 </section>

@@ -14,7 +14,7 @@
 <div
 	role="status"
 	class={[
-		'mb-6 flex items-start gap-3 rounded-xl border bg-surface px-5 py-4',
+		'mb-4 flex items-start gap-3 rounded-xl border bg-surface px-4 py-2.5',
 		running ? 'border-warning' : 'border-line'
 	]}
 >

@@ -24,7 +24,7 @@
 
 <svelte:head><title>Maintenance · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6">
+<header class="mb-4">
 	<h1 class="text-2xl font-semibold">Maintenance</h1>
 	<p class="mt-1 text-sm text-muted">Updates, reboots and backups of the VM.</p>
 </header>
@@ -34,7 +34,7 @@
 {/if}
 
 {#if overview}
-	<div class="grid gap-4 xl:grid-cols-2">
+	<div class="grid gap-3 xl:grid-cols-2">
 		<UpdatesCard updates={overview.updates} />
 		<RebootVm needed={overview.updates?.rebootRequired ?? null} />
 		<div class="xl:col-span-2"><BackupsCard backups={overview.backups} /></div>

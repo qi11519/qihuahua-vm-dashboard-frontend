@@ -118,7 +118,7 @@
 
 {#if status?.enabled}
 	<section
-		class="mb-6 rounded-xl border border-line bg-surface p-5"
+		class="mb-4 rounded-xl border border-line bg-surface p-4"
 		aria-labelledby="controls-{server.id}"
 	>
 		<h2 id="controls-{server.id}" class="text-sm text-muted">Controls · only you can see this</h2>

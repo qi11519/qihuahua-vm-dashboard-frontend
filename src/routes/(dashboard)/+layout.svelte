@@ -104,7 +104,7 @@
 			</div>
 		</div>
 	</aside>
-	<main class="min-w-0 flex-1 p-4 md:p-8">
+	<main class="min-w-0 flex-1 p-4 md:p-6">
 		{@render children()}
 	</main>
 </div>

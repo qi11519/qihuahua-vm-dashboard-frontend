@@ -41,7 +41,7 @@
 
 <svelte:head><title>Overview · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+<header class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
 	<h1 class="text-2xl font-semibold">Overview</h1>
 	{#if overview}
 		<p class="text-sm text-muted">Updated {formatTime(overview.collectedAt)}</p>
@@ -57,7 +57,7 @@
 {/if}
 
 {#if overview}
-	<div class={['grid gap-4 sm:grid-cols-2 xl:grid-cols-3', problem && 'opacity-60']}>
+	<div class={['grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5', problem && 'opacity-60']}>
 		<StatCard
 			label="CPU"
 			icon={Cpu}
@@ -103,13 +103,13 @@
 	</div>
 
 	<section
-		class={['mt-6 rounded-xl border border-line bg-surface', problem && 'opacity-60']}
+		class={['mt-3 rounded-xl border border-line bg-surface', problem && 'opacity-60']}
 		aria-labelledby="services"
 	>
-		<h2 id="services" class="border-b border-line px-5 py-4 text-sm text-muted">Services</h2>
+		<h2 id="services" class="border-b border-line px-4 py-2.5 text-sm text-muted">Services</h2>
 		<ul class="divide-y divide-line">
 			{#each overview.services as service (service.id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
+				<li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
 					<div>
 						<p>{service.name}</p>
 						{#if service.runningSince}

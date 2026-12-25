@@ -18,7 +18,7 @@
 	);
 </script>
 
-<section class="rounded-xl border border-line bg-surface p-5" aria-labelledby="updates">
+<section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="updates">
 	<h2 id="updates" class="text-sm text-muted">Ubuntu updates</h2>
 	{#if !updates}
 		<p class="mt-3 text-xl text-muted">Unavailable</p>

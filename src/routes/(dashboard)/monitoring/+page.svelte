@@ -47,7 +47,7 @@
 
 <svelte:head><title>Monitoring · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<header class="mb-4 flex flex-wrap items-center justify-between gap-3">
 	<h1 class="text-2xl font-semibold">Monitoring</h1>
 	<RangePicker bind:value={range} />
 </header>
@@ -57,7 +57,7 @@
 {/if}
 
 {#if shared}
-	<div class="grid gap-4 xl:grid-cols-2">
+	<div class="grid gap-3 xl:grid-cols-2">
 		<LineChart
 			{...shared}
 			title="CPU"
@@ -123,7 +123,7 @@
 {/if}
 
 {#if data.session}
-	<section class="mt-8" aria-labelledby="usage">
+	<section class="mt-6" aria-labelledby="usage">
 		<h2 id="usage" class="text-lg font-semibold">Usage details</h2>
 		<p class="mt-1 mb-4 text-sm text-muted">Only you can see this.</p>
 		<TrafficCard />

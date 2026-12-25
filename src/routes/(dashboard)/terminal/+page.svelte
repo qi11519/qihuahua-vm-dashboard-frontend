@@ -5,7 +5,7 @@
 
 <svelte:head><title>Terminal · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6">
+<header class="mb-4">
 	<h1 class="text-2xl font-semibold">Terminal</h1>
 	<p class="mt-1 text-sm text-muted">
 		Live messages from the backend since it last started. View only.

@@ -19,11 +19,11 @@
 </script>
 
 <section class="rounded-xl border border-line bg-surface" aria-labelledby="backups">
-	<h2 id="backups" class="border-b border-line px-5 py-4 text-sm text-muted">Backups</h2>
+	<h2 id="backups" class="border-b border-line px-4 py-2.5 text-sm text-muted">Backups</h2>
 	{#if backupRows}
 		<ul class="divide-y divide-line">
 			{#each backupRows as { id, name, savedAt, sizeBytes, look } (id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
+				<li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
 					<div>
 						<p>{name}</p>
 						{#if savedAt}
@@ -42,6 +42,6 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="px-5 py-4 text-muted">Unavailable</p>
+		<p class="px-4 py-2.5 text-muted">Unavailable</p>
 	{/if}
 </section>

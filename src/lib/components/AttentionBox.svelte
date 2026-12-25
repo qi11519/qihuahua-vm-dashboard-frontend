@@ -20,8 +20,8 @@
 </script>
 
 {#if items.length > 0}
-	<section class="mb-6 rounded-xl border border-warning bg-surface" aria-labelledby="attention">
-		<h2 id="attention" class="flex items-center gap-2 px-5 pt-4 pb-2 font-semibold">
+	<section class="mb-4 rounded-xl border border-warning bg-surface" aria-labelledby="attention">
+		<h2 id="attention" class="flex items-center gap-2 px-4 pt-4 pb-2 font-semibold">
 			<span class="text-warning"><TriangleAlert size={16} /></span>
 			Needs attention
 		</h2>
@@ -32,7 +32,7 @@
 						href={page === 'maintenance'
 							? resolve('/(dashboard)/maintenance')
 							: resolve('/(dashboard)/monitoring')}
-						class="flex items-center justify-between gap-3 px-5 py-2 text-sm hover:bg-line"
+						class="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-line"
 					>
 						{text}
 						<ChevronRight size={16} />

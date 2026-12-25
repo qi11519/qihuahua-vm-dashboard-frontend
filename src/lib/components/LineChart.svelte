@@ -61,11 +61,11 @@
 	}
 </script>
 
-<section class="min-w-0 rounded-xl border border-line bg-surface p-5">
+<section class="min-w-0 rounded-xl border border-line bg-surface p-4">
 	<div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
 		<h2>{title}</h2>
 		{#if series.length > 1}
-			<ul class="flex gap-4">
+			<ul class="flex gap-3">
 				{#each series as { name, color } (name)}
 					<li class="flex items-center gap-2">
 						<span class="h-0.5 w-4 rounded" style:background={color}></span>

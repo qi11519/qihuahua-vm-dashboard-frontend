@@ -8,7 +8,8 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { getDeployments, type Deployments, type Release } from '#lib/api.ts';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
-	import { formatDuration, formatTime } from '#lib/format.ts';
+	import Timeline from '#lib/components/Timeline.svelte';
+	import { formatShortDuration, formatTime } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
 
 	let deployments = $state.raw<Deployments>();
@@ -59,7 +60,7 @@
 	function took({ startedAt, finishedAt }: Release): string {
 		if (!finishedAt) return '';
 		const seconds = (Date.parse(finishedAt) - Date.parse(startedAt)) / 1000;
-		return ` · took ${seconds < 60 ? `${Math.round(seconds)}s` : formatDuration(seconds)}`;
+		return ` · took ${formatShortDuration(seconds)}`;
 	}
 </script>
 
@@ -74,7 +75,7 @@
 
 <svelte:head><title>Deployments · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<header class="mb-4 flex flex-wrap items-center justify-between gap-3">
 	<div>
 		<h1 class="text-2xl font-semibold">Deployments</h1>
 		<p class="mt-1 text-sm text-muted">
@@ -101,7 +102,7 @@
 {/if}
 
 {#if deployments}
-	<div class={['grid grid-cols-1 gap-6 xl:grid-cols-2', problem && 'opacity-60']}>
+	<div class={['grid grid-cols-1 gap-3 xl:grid-cols-2', problem && 'opacity-60']}>
 		{#each deployments.projects as project (project.id)}
 			{@render projectCard(project, project.releases?.[0])}
 		{/each}
@@ -115,15 +116,15 @@
 		class="self-start rounded-xl border border-line bg-surface"
 		aria-labelledby="project-{project.id}"
 	>
-		<h2 id="project-{project.id}" class="border-b border-line px-5 py-4 font-semibold">
+		<h2 id="project-{project.id}" class="border-b border-line px-4 py-2.5 font-semibold">
 			{project.name}
 		</h2>
 		{#if !project.releases}
-			<p class="px-5 py-4 text-muted">Unavailable</p>
+			<p class="px-4 py-2.5 text-muted">Unavailable</p>
 		{:else if !newest}
-			<p class="px-5 py-4 text-muted">No releases yet.</p>
+			<p class="px-4 py-2.5 text-muted">No releases yet.</p>
 		{:else}
-			<ol class="grid grid-cols-3 gap-3 px-5 py-4">
+			<ol class="grid grid-cols-3 gap-3 px-4 py-2.5">
 				{#each project.steps as step (step.name)}
 					<li>
 						<p class="mb-1 text-sm text-muted">{step.name}</p>
@@ -133,7 +134,7 @@
 			</ol>
 			{#if newest.state === 'waiting'}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- a page on GitHub -->
-				<p class="px-5 pb-4">
+				<p class="px-4 pb-4">
 					<a
 						href={newest.url}
 						target="_blank"
@@ -144,26 +145,32 @@
 					</a>
 				</p>
 			{/if}
-			<ul class="divide-y divide-line border-t border-line">
-				{#each project.releases as release (release.id)}
-					<li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
-						<div class="min-w-0">
-							<a
-								href={release.url}
-								target="_blank"
-								rel="noreferrer"
-								class="break-words hover:underline"
-							>
-								{release.title}
-							</a>
-							<p class="text-sm text-muted">
-								{release.commit} · {formatTime(release.startedAt)}{took(release)}
-							</p>
-						</div>
-						{@render look(releaseLooks[release.state])}
-					</li>
-				{/each}
-			</ul>
+			<div class="border-t border-line">
+				<Timeline
+					items={project.releases}
+					point={(release: Release) => ({
+						id: release.id,
+						at: release.startedAt,
+						icon: releaseLooks[release.state].icon,
+						color: releaseLooks[release.state].color,
+						spinning: release.state === 'running'
+					})}
+				>
+					{#snippet children(release: Release)}
+						<a
+							href={release.url}
+							target="_blank"
+							rel="noreferrer"
+							class="break-words hover:underline"
+						>
+							{release.title}
+						</a>
+						<p class="text-muted">
+							{releaseLooks[release.state].label} · {release.commit}{took(release)}
+						</p>
+					{/snippet}
+				</Timeline>
+			</div>
 		{/if}
 	</section>
 {/snippet}

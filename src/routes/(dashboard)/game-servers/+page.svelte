@@ -34,7 +34,7 @@
 
 <svelte:head><title>Game Servers · Qihuahua VM</title></svelte:head>
 
-<header class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+<header class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
 	<h1 class="text-2xl font-semibold">Game Servers</h1>
 	{#if updatedAt}
 		<p class="text-sm text-muted">Updated {formatTime(updatedAt)}</p>
@@ -55,7 +55,7 @@
 			<li>
 				<a
 					href={resolve('/(dashboard)/game-servers/[id]', { id: server.id })}
-					class="flex items-center gap-4 rounded-xl border border-line bg-surface p-5 hover:bg-line"
+					class="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 hover:bg-line"
 				>
 					<div class="min-w-0 flex-1">
 						<h2 class="font-semibold">{server.name}</h2>

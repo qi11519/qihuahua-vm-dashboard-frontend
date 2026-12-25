@@ -113,8 +113,8 @@
 {#if unknown}
 	<h1 class="text-2xl font-semibold">Game server not found</h1>
 {:else if server}
-	<header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-4">
+	<header class="mb-4 flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-wrap items-center gap-3">
 			<h1 class="text-2xl font-semibold">{server.name}</h1>
 			<ServiceStatus state={server.state} />
 		</div>
@@ -141,18 +141,18 @@
 			<ul class="divide-y divide-line rounded-xl border border-line bg-surface">
 				<!-- Two players can share a name, so the position is the key. -->
 				{#each server.players as name, index (index)}
-					<li class="px-5 py-3 break-words">{name}</li>
+					<li class="px-4 py-2 break-words">{name}</li>
 				{/each}
 			</ul>
 		{:else}
-			<p class="rounded-xl border border-line bg-surface px-5 py-3 text-muted">
+			<p class="rounded-xl border border-line bg-surface px-4 py-2 text-muted">
 				{server.players ? 'Nobody is online' : 'Unavailable'}
 			</p>
 		{/if}
 	</section>
 
-	<h2 class="mt-8 mb-4 text-lg font-semibold">Usage</h2>
-	<div class={['grid gap-4 sm:grid-cols-2 xl:grid-cols-3', problem && 'opacity-60']}>
+	<h2 class="mt-6 mb-3 text-lg font-semibold">Usage</h2>
+	<div class={['grid grid-cols-2 gap-3 lg:grid-cols-3', problem && 'opacity-60']}>
 		<StatCard
 			label="CPU"
 			icon={Cpu}
@@ -185,7 +185,7 @@
 		/>
 	</div>
 
-	<div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+	<div class="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-lg font-semibold">Charts</h2>
 		<RangePicker bind:value={range} />
 	</div>
@@ -193,7 +193,7 @@
 		<ProblemNotice text="Could not load the history." />
 	{/if}
 	{#if period}
-		<div class="grid gap-4 xl:grid-cols-2">
+		<div class="grid gap-3 xl:grid-cols-2">
 			<LineChart
 				{...period}
 				title="Players online"
@@ -240,7 +240,7 @@
 	{/if}
 
 	{#if data.session}
-		<section class="mt-8">
+		<section class="mt-6">
 			<h2 class="text-lg font-semibold">Server log</h2>
 			<p class="mt-1 mb-4 text-sm text-muted">
 				Live lines from the game's own log, newest last. Only you can see this. The game does not

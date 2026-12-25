@@ -107,7 +107,7 @@
 		'flex cursor-pointer items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm hover:bg-line disabled:cursor-not-allowed disabled:opacity-40';
 </script>
 
-<section class="rounded-xl border border-line bg-surface p-5" aria-labelledby="reboot">
+<section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="reboot">
 	<h2 id="reboot" class="text-sm text-muted">Reboot</h2>
 	<p class={['mt-3 text-xl font-semibold', needed && 'text-warning']}>
 		{needed === null ? 'Unknown' : needed ? 'Reboot needed' : 'No reboot needed'}
