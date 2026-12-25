@@ -18,7 +18,10 @@ export default defineConfig({
 			},
 
 			// Plain files for Nginx. Every page address opens index.html.
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+
+			// How often an open page checks whether a new version was released.
+			version: { pollInterval: 60_000 }
 		})
 	],
 	test: {

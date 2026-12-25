@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import Toast from '#lib/components/Toast.svelte';
+	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -12,4 +13,5 @@
 </svelte:head>
 
 {@render children()}
+<UpdateNotice />
 <Toast />
