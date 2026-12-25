@@ -1,4 +1,4 @@
-import type { GameServers, Service, ServiceState } from './api.ts';
+import type { GameServers, GameState, Service } from './api.ts';
 
 export interface Status {
 	level: 'good' | 'busy' | 'down' | 'unknown';
@@ -14,7 +14,7 @@ function list(names: string[]): string {
 export function describeStatus(services: Service[], games: GameServers): Status {
 	const servers = games.status === 'available' ? games.servers : [];
 	const inMaintenance = games.status === 'available' && games.maintenance?.state === 'running';
-	const named = (items: { name: string; state: ServiceState }[], states: ServiceState[]) =>
+	const named = (items: { name: string; state: GameState }[], states: GameState[]) =>
 		items.filter(({ state }) => states.includes(state)).map(({ name }) => name);
 
 	// Services can restart during maintenance too, so it explains everything that is down.
@@ -25,6 +25,10 @@ export function describeStatus(services: Service[], games: GameServers): Status 
 	const down = named(all, ['stopped', 'failed', 'not-installed']);
 	if (down.length > 0) {
 		return { level: 'down', text: `${list(down)} ${down.length === 1 ? 'is' : 'are'} down` };
+	}
+	const notJoinable = named(all, ['not-joinable']);
+	if (notJoinable.length > 0) {
+		return { level: 'down', text: `Nobody can join ${list(notJoinable)} right now` };
 	}
 	const changing = named(all, ['changing']);
 	if (changing.length > 0) {

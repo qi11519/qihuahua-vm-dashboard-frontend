@@ -60,7 +60,11 @@
 					<div class="min-w-0 flex-1">
 						<h2 class="font-semibold">{server.name}</h2>
 						<p class="mt-1 text-sm text-muted">
-							{server.state === 'running' ? playersOnline(server.players) : 'Not accepting players'}
+							{server.state === 'running'
+								? playersOnline(server.players)
+								: server.state === 'not-joinable'
+									? 'Nobody can join right now'
+									: 'Not accepting players'}
 						</p>
 					</div>
 					<ServiceStatus state={server.state} />

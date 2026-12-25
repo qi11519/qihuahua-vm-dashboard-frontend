@@ -4,14 +4,15 @@
 	import CircleStop from '@lucide/svelte/icons/circle-stop';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import type { ServiceState } from '#lib/api.ts';
+	import type { GameState } from '#lib/api.ts';
 
-	let { state }: { state: ServiceState } = $props();
+	let { state }: { state: GameState } = $props();
 
 	const looks = {
 		running: { label: 'Running', icon: CircleCheck, color: 'text-good' },
 		stopped: { label: 'Stopped', icon: CircleStop, color: 'text-muted' },
 		failed: { label: 'Failed', icon: CircleX, color: 'text-critical' },
+		'not-joinable': { label: 'Not joinable', icon: CircleX, color: 'text-critical' },
 		changing: { label: 'Changing', icon: LoaderCircle, color: 'text-warning' },
 		'not-installed': { label: 'Not installed', icon: CircleHelp, color: 'text-muted' },
 		unknown: { label: 'Unknown', icon: CircleHelp, color: 'text-muted' }

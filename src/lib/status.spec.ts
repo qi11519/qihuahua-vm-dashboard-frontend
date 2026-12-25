@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GameServers, Maintenance, ServiceState } from './api';
+import type { GameServers, GameState, Maintenance, ServiceState } from './api';
 import { describeStatus } from './status';
 
 const service = (name: string, state: ServiceState) => ({
@@ -8,13 +8,14 @@ const service = (name: string, state: ServiceState) => ({
 	state,
 	runningSince: null
 });
-const games = (state: ServiceState, maintenance: Maintenance | null = null): GameServers => ({
+const games = (state: GameState, maintenance: Maintenance | null = null): GameServers => ({
 	status: 'available',
 	collectedAt: '',
 	maintenance,
 	servers: [
 		{
-			...service('Core Keeper', state),
+			...service('Core Keeper', 'running'),
+			state,
 			cpuPercent: null,
 			memoryBytes: null,
 			players: null,
@@ -41,6 +42,13 @@ describe('status banner', () => {
 			text: 'Core Keeper and Docker are down'
 		});
 		expect(describeStatus(up, games('changing')).level).toBe('busy');
+	});
+
+	it('never calls a game that nobody can join good', () => {
+		expect(describeStatus(up, games('not-joinable'))).toEqual({
+			level: 'down',
+			text: 'Nobody can join Core Keeper right now'
+		});
 	});
 
 	it('explains maintenance instead of calling it down', () => {

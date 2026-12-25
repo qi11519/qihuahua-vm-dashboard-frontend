@@ -44,6 +44,8 @@
 		release: 'New version released',
 		crash: 'Stopped unexpectedly',
 		reboot: 'VM was off or rebooted',
+		steam: 'Nobody could join: Steam login failed',
+		closed: 'Nobody could join: the game had closed',
 		vm: 'VM was off or rebooted',
 		admin: 'Stopped from this dashboard',
 		unknown: 'Unknown'
@@ -55,6 +57,8 @@
 		release: { icon: Rocket, color: 'text-good' },
 		crash: { icon: CircleX, color: 'text-critical' },
 		reboot: { icon: Power, color: 'text-warning' },
+		steam: { icon: CircleX, color: 'text-critical' },
+		closed: { icon: CircleX, color: 'text-critical' },
 		vm: { icon: Power, color: 'text-muted' },
 		admin: { icon: Hand, color: 'text-good' },
 		unknown: { icon: CircleHelp, color: 'text-warning' }

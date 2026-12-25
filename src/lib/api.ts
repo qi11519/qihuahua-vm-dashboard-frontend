@@ -5,6 +5,8 @@ export interface Session {
 
 export type ServiceState =
 	'running' | 'stopped' | 'failed' | 'changing' | 'not-installed' | 'unknown';
+/** "not-joinable" means the service is on, but the game did not load. */
+export type GameState = ServiceState | 'not-joinable';
 
 export interface Service {
 	id: string;
@@ -57,7 +59,7 @@ export interface History<Point = HistoryPoint> {
 export interface GameServer {
 	id: string;
 	name: string;
-	state: ServiceState;
+	state: GameState;
 	runningSince: string | null;
 	cpuPercent: number | null;
 	memoryBytes: number | null;
@@ -133,7 +135,16 @@ export interface GameMemory {
 
 export type OutageTarget = 'vm' | 'backend' | 'website' | 'corekeeper';
 export type OutageCause =
-	'maintenance' | 'updates' | 'release' | 'crash' | 'reboot' | 'vm' | 'admin' | 'unknown';
+	| 'maintenance'
+	| 'updates'
+	| 'release'
+	| 'crash'
+	| 'reboot'
+	| 'steam'
+	| 'closed'
+	| 'vm'
+	| 'admin'
+	| 'unknown';
 
 export interface Outage {
 	target: OutageTarget;

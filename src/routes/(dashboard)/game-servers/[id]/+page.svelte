@@ -128,6 +128,13 @@
 		<MaintenanceLabel {maintenance} />
 	{/if}
 
+	{#if server.state === 'not-joinable'}
+		<ProblemNotice
+			text="The server is on, but the game did not load, so nobody can join. The VM restarts it by itself, up to 3 times."
+			retrying={false}
+		/>
+	{/if}
+
 	{#if data.session}
 		{#key server.id}
 			<GameControls {server} />

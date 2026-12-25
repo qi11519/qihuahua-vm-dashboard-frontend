@@ -110,7 +110,7 @@
 
 	const busy = $derived(sending || status?.running != null || server.state === 'changing');
 	const canStart = $derived(server.state === 'stopped' || server.state === 'failed');
-	const canStop = $derived(server.state === 'running');
+	const canStop = $derived(server.state === 'running' || server.state === 'not-joinable');
 
 	const button =
 		'flex cursor-pointer items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm hover:bg-line disabled:cursor-not-allowed disabled:opacity-40';
