@@ -1,12 +1,13 @@
 <script lang="ts">
 	import Ban from '@lucide/svelte/icons/ban';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Circle from '@lucide/svelte/icons/circle';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import Hand from '@lucide/svelte/icons/hand';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import { getDeployments, type Deployments, type Release } from '#lib/api.ts';
+	import { getDeployments, type Deployments, type Release, type StepState } from '#lib/api.ts';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
 	import { formatShortDuration, formatTime } from '#lib/format.ts';
@@ -57,21 +58,36 @@
 		cancelled: { ...steps.skipped, label: 'Cancelled' }
 	};
 
+	/** How the line from one step to the next looks. */
+	function lineAfter(index: number, states: StepState[]): { color: string; moving: boolean } {
+		const next = states[index + 1];
+		const nextIsLast = index + 2 === states.length;
+		if (states[index] === 'running' || (next === 'running' && nextIsLast)) {
+			return { color: 'text-accent', moving: true };
+		}
+		if (next === 'done' || next === 'running') return { color: 'text-good', moving: false };
+		if (next === 'failed') return { color: 'text-critical', moving: false };
+		if (next === 'waiting') return { color: 'text-warning', moving: false };
+		return { color: 'text-line', moving: false };
+	}
+
+	/** Each step with its look and the line to the next step. */
+	function flow(project: Deployments['projects'][number]) {
+		const states = project.steps.map(({ state }) => state);
+		return project.steps.map(({ name, state }, index) => ({
+			name,
+			state,
+			...steps[state],
+			line: index < states.length - 1 ? lineAfter(index, states) : null
+		}));
+	}
+
 	function took({ startedAt, finishedAt }: Release): string {
 		if (!finishedAt) return '';
 		const seconds = (Date.parse(finishedAt) - Date.parse(startedAt)) / 1000;
 		return ` · took ${formatShortDuration(seconds)}`;
 	}
 </script>
-
-{#snippet look(item: { label: string; icon: typeof Circle; color: string })}
-	<span class="flex items-center gap-2 text-sm">
-		<span class={[item.color, item.icon === LoaderCircle && 'motion-safe:animate-spin']}>
-			<item.icon size={16} />
-		</span>
-		{item.label}
-	</span>
-{/snippet}
 
 <svelte:head><title>Deployments · Qihuahua VM</title></svelte:head>
 
@@ -124,11 +140,33 @@
 		{:else if !newest}
 			<p class="px-4 py-2.5 text-muted">No releases yet.</p>
 		{:else}
-			<ol class="grid grid-cols-3 gap-3 px-4 py-2.5">
-				{#each project.steps as step (step.name)}
-					<li>
-						<p class="mb-1 text-sm text-muted">{step.name}</p>
-						{@render look(steps[step.state])}
+			<ol class="flex px-4 py-4">
+				{#each flow(project) as { name, state, label, icon: Icon, color, line } (name)}
+					<li class={[line && 'flex-1']}>
+						<div class="flex items-center">
+							<span
+								class={[
+									'grid size-9 shrink-0 place-items-center rounded-full border border-current/40 bg-current/10',
+									color,
+									state === 'waiting' && 'motion-safe:animate-pulse'
+								]}
+							>
+								<span class={[state === 'running' && 'motion-safe:animate-spin']}>
+									<Icon size={18} />
+								</span>
+							</span>
+							{#if line}
+								<span
+									class={['mx-1.5 flex min-w-0 flex-1 items-center', line.color]}
+									aria-hidden="true"
+								>
+									<span class={['line h-0.5 flex-1', line.moving && 'moving']}></span>
+									<span class="-ml-2.5 shrink-0"><ChevronRight size={16} /></span>
+								</span>
+							{/if}
+						</div>
+						<p class="mt-2 text-sm font-medium">{name}</p>
+						<p class="text-sm text-muted">{label}</p>
 					</li>
 				{/each}
 			</ol>
@@ -174,3 +212,26 @@
 		{/if}
 	</section>
 {/snippet}
+
+<style>
+	.line {
+		background: currentColor;
+	}
+
+	.moving {
+		background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 14px);
+		background-size: 14px 100%;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.moving {
+			animation: move 0.6s linear infinite;
+		}
+	}
+
+	@keyframes move {
+		to {
+			background-position-x: 14px;
+		}
+	}
+</style>
