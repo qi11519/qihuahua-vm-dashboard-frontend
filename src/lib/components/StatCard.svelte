@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import type { Component, ComponentProps } from 'svelte';
+	import Sparkline from '#lib/components/Sparkline.svelte';
 
 	interface Props {
 		label: string;
@@ -9,9 +10,11 @@
 		detail?: string | null;
 		/** Adds a meter from 0 to 100. */
 		percent?: number | null;
+		/** Adds a small line for the past hour. */
+		trend?: Omit<ComponentProps<typeof Sparkline>, 'label'>;
 	}
 
-	let { label, icon: Icon, value, detail, percent }: Props = $props();
+	let { label, icon: Icon, value, detail, percent, trend }: Props = $props();
 </script>
 
 <section class="min-w-0 rounded-xl border border-line bg-surface p-4 max-sm:p-3">
@@ -35,6 +38,9 @@
 		>
 			<div class="h-full rounded-r bg-accent" style:width="{Math.min(percent, 100)}%"></div>
 		</div>
+	{/if}
+	{#if trend}
+		<Sparkline {label} {...trend} />
 	{/if}
 	{#if detail}
 		<p class="mt-2 text-xs text-muted">{detail}</p>

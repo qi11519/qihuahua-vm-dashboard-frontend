@@ -1,17 +1,28 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Cpu from '@lucide/svelte/icons/cpu';
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
 	import MemoryStick from '@lucide/svelte/icons/memory-stick';
 	import Network from '@lucide/svelte/icons/network';
-	import { getOverview, type AvailableOverview } from '#lib/api.ts';
+	import {
+		getGameServers,
+		getHistory,
+		getOverview,
+		type AvailableOverview,
+		type GameServers,
+		type History,
+		type HistoryPoint
+	} from '#lib/api.ts';
 	import AttentionBox from '#lib/components/AttentionBox.svelte';
+	import GamePanel from '#lib/components/GamePanel.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
-	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import StatusBanner from '#lib/components/StatusBanner.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
 	import { formatBytes, formatDuration, formatTime } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
+	import { gamesOn } from '#lib/status.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,6 +46,44 @@
 		})
 	);
 
+	let games = $state.raw<GameServers>();
+	$effect(() =>
+		startPolling({
+			load: getGameServers,
+			everyMs: 5_000,
+			onResult: (result) => (games = result),
+			onProblem: () => (games = { status: 'unavailable' })
+		})
+	);
+
+	let history = $state.raw<History>();
+	$effect(() =>
+		startPolling({
+			load: () => getHistory('1h'),
+			everyMs: 60_000,
+			onResult: (result) => (history = result),
+			// The small lines are an extra, so they just disappear.
+			onProblem: () => (history = undefined)
+		})
+	);
+
+	function trend(value: (point: HistoryPoint) => number | null, minMax: number) {
+		return (
+			history && {
+				points: history.points.map((point) => ({
+					time: Date.parse(point.at),
+					value: value(point)
+				})),
+				bucketMs: history.bucketSeconds * 1000,
+				minMax
+			}
+		);
+	}
+	const total = ({ receivedBytesPerSecond, sentBytesPerSecond }: HistoryPoint) =>
+		receivedBytesPerSecond === null || sentBytesPerSecond === null
+			? null
+			: receivedBytesPerSecond + sentBytesPerSecond;
+
 	const memoryUsed = $derived(
 		overview?.memory ? overview.memory.totalBytes - overview.memory.availableBytes : null
 	);
@@ -49,8 +98,8 @@
 	{/if}
 </header>
 
-{#if overview && !problem}
-	<StatusBanner services={overview.services} />
+{#if overview && games && !problem}
+	<StatusBanner services={overview.services} {games} />
 {/if}
 {#if data.session}
 	<AttentionBox />
@@ -67,6 +116,7 @@
 			icon={Cpu}
 			value={overview.cpu.usagePercent === null ? null : `${overview.cpu.usagePercent.toFixed(0)}%`}
 			percent={overview.cpu.usagePercent}
+			trend={trend((point) => point.cpuPercent, 25)}
 			detail={[
 				overview.cpu.cores && `${overview.cpu.cores} cores`,
 				overview.load && `load ${overview.load[0].toFixed(2)}`
@@ -81,6 +131,7 @@
 			percent={overview.memory && memoryUsed !== null
 				? (memoryUsed / overview.memory.totalBytes) * 100
 				: null}
+			trend={trend((point) => point.memoryPercent, 50)}
 			detail={overview.memory &&
 				`of ${formatBytes(overview.memory.totalBytes)} · ${formatBytes(overview.memory.cacheBytes)} file cache`}
 		/>
@@ -96,6 +147,7 @@
 			label="Network"
 			icon={Network}
 			value={overview.network && `${formatBytes(overview.network.receivedBytesPerSecond)}/s in`}
+			trend={trend(total, 100 * 1024)}
 			detail={overview.network && `${formatBytes(overview.network.sentBytesPerSecond)}/s out`}
 		/>
 		<StatCard
@@ -106,25 +158,21 @@
 		/>
 	</div>
 
-	<section
-		class={['mt-3 rounded-xl border border-line bg-surface', problem && 'opacity-60']}
-		aria-labelledby="services"
-	>
-		<h2 id="services" class="border-b border-line px-4 py-2.5 text-sm text-muted">Services</h2>
-		<ul class="divide-y divide-line">
-			{#each overview.services as service (service.id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-					<div>
-						<p>{service.name}</p>
-						{#if service.runningSince}
-							<p class="text-sm text-muted">since {formatTime(service.runningSince)}</p>
-						{/if}
-					</div>
-					<ServiceStatus state={service.state} />
-				</li>
+	{#if games?.status === 'available'}
+		<div class={[problem && 'opacity-60']}>
+			{#each gamesOn(games.servers) as server (server.id)}
+				<GamePanel {server} now={Date.parse(games.collectedAt)} />
+			{:else}
+				<a
+					href={resolve('/(dashboard)/game-servers')}
+					class="mt-3 flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-muted hover:bg-line"
+				>
+					No game server is running. See all game servers
+					<ChevronRight size={16} />
+				</a>
 			{/each}
-		</ul>
-	</section>
+		</div>
+	{/if}
 {:else if !problem}
 	<p class="text-muted">Loading…</p>
 {/if}
