@@ -6,6 +6,7 @@ The web interface for a personal dashboard that monitors and manages a self-host
 
 - **Visitor view:** anyone can open the server overview, history and game servers.
 - **Admin view:** logging in adds the private pages and logs.
+- **Status banner:** one line that says whether everything is running, or what is down.
 - **Server overview:** live CPU, memory, disk, network, uptime and service status.
 - **Monitoring history:** CPU, memory, disk and network charts for the past hour, day or 7 days.
 - **Game server controls:** start, stop and restart a game server and copy its game ID, for the administrator.

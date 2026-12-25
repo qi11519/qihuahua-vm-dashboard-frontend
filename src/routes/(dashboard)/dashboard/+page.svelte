@@ -8,6 +8,7 @@
 	import AttentionBox from '#lib/components/AttentionBox.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
+	import StatusBanner from '#lib/components/StatusBanner.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
 	import { formatBytes, formatDuration, formatTime } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
@@ -48,6 +49,9 @@
 	{/if}
 </header>
 
+{#if overview && !problem}
+	<StatusBanner services={overview.services} />
+{/if}
 {#if data.session}
 	<AttentionBox />
 {/if}
