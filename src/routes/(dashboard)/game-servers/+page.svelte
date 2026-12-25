@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { getGameServers, type GameServer } from '#lib/api.ts';
+	import { getGameServers, type GameServer, type Maintenance } from '#lib/api.ts';
+	import MaintenanceLabel from '#lib/components/MaintenanceLabel.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import { formatTime, playersOnline } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
 
 	let servers = $state.raw<GameServer[]>();
+	let maintenance = $state.raw<Maintenance | null>(null);
 	let updatedAt = $state<string>();
 	let problem = $state<string>();
 
@@ -18,6 +20,7 @@
 			onResult: (result) => {
 				if (result.status === 'available') {
 					servers = result.servers;
+					maintenance = result.maintenance;
 					updatedAt = result.collectedAt;
 					problem = undefined;
 				} else {
@@ -40,6 +43,10 @@
 
 {#if problem}
 	<ProblemNotice text={problem} />
+{/if}
+
+{#if maintenance}
+	<MaintenanceLabel {maintenance} />
 {/if}
 
 {#if servers}

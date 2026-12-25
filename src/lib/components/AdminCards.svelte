@@ -5,7 +5,9 @@
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { getAdminOverview, type AdminOverview } from '#lib/api.ts';
+	import MaintenanceCard from '#lib/components/MaintenanceCard.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
+	import ResourceTable from '#lib/components/ResourceTable.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
 	import { formatBytes, formatDay, formatPlanGigabytes, formatTime } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
@@ -94,8 +96,10 @@
 					<p class="px-5 py-4 text-muted">Unavailable</p>
 				{/if}
 			</section>
+			<MaintenanceCard updates={overview.updates} />
 		</div>
 	{:else if !problem}
 		<p class="text-muted">Loading…</p>
 	{/if}
+	<ResourceTable />
 </section>

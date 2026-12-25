@@ -13,13 +13,16 @@
 		type GameHistoryPoint,
 		type GameServer,
 		type History,
-		type HistoryRange
+		type HistoryRange,
+		type Maintenance
 	} from '#lib/api.ts';
 	import { chartPeriod, niceMaxBytes, niceMaxCount } from '#lib/chart.ts';
 	import GameControls from '#lib/components/GameControls.svelte';
+	import GameMemoryCards from '#lib/components/GameMemoryCards.svelte';
 	import HistoryTable from '#lib/components/HistoryTable.svelte';
 	import LineChart from '#lib/components/LineChart.svelte';
 	import LogScreen from '#lib/components/LogScreen.svelte';
+	import MaintenanceLabel from '#lib/components/MaintenanceLabel.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import RangePicker from '#lib/components/RangePicker.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
@@ -37,6 +40,7 @@
 	let { params, data }: PageProps = $props();
 
 	let server = $state.raw<GameServer>();
+	let maintenance = $state.raw<Maintenance | null>(null);
 	let updatedAt = $state<string>();
 	let unknown = $state(false);
 	let problem = $state<string>();
@@ -53,6 +57,7 @@
 				if (result.status === 'available') {
 					server = result.servers.find((item) => item.id === id);
 					unknown = !server;
+					maintenance = result.maintenance;
 					updatedAt = result.collectedAt;
 					problem = undefined;
 				} else {
@@ -119,6 +124,10 @@
 		{/if}
 	</header>
 
+	{#if maintenance}
+		<MaintenanceLabel {maintenance} />
+	{/if}
+
 	{#if data.session}
 		{#key server.id}
 			<GameControls {server} />
@@ -158,6 +167,12 @@
 			detail="the game saves while people are playing"
 		/>
 	</div>
+
+	{#if data.session}
+		{#key server.id}
+			<GameMemoryCards id={server.id} />
+		{/key}
+	{/if}
 
 	<section class={['mt-8', problem && 'opacity-60']}>
 		<h2 class="mb-4 text-lg font-semibold">Players online</h2>

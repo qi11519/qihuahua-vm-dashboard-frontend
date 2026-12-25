@@ -25,6 +25,15 @@ export function formatDuration(seconds: number): string {
 	return `${minutes}m`;
 }
 
+/** Like formatDuration, but exact below an hour. */
+export function formatShortDuration(seconds: number): string {
+	const whole = Math.max(0, Math.round(seconds));
+	if (whole < 60) return `${whole}s`;
+	if (whole < 3600)
+		return whole % 60 ? `${Math.floor(whole / 60)}m ${whole % 60}s` : `${whole / 60}m`;
+	return formatDuration(whole);
+}
+
 const malaysiaTime = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Asia/Kuala_Lumpur',
 	day: 'numeric',

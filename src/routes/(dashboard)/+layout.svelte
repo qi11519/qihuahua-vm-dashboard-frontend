@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import ChartLine from '@lucide/svelte/icons/chart-line';
 	import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
+	import HistoryIcon from '@lucide/svelte/icons/history';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import LogOut from '@lucide/svelte/icons/log-out';
@@ -31,9 +32,16 @@
 		label: 'Deployments',
 		icon: Rocket
 	};
-	// Deployments and Terminal are the third and fourth tabs, for the administrator only.
+	const historyLink = {
+		href: resolve('/(dashboard)/history'),
+		label: 'History',
+		icon: HistoryIcon
+	};
+	// Deployments, Terminal and History come before Game Servers, for the administrator only.
 	const links = $derived(
-		data.session ? publicLinks.toSpliced(2, 0, deploymentsLink, terminalLink) : publicLinks
+		data.session
+			? publicLinks.toSpliced(2, 0, deploymentsLink, terminalLink, historyLink)
+			: publicLinks
 	);
 
 	const isCurrent = (href: string) =>
@@ -53,11 +61,11 @@
 
 <div class="min-h-screen md:flex">
 	<aside
-		class="flex items-center justify-between gap-4 border-b border-line bg-surface px-4 py-3 md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:flex-col md:items-stretch md:border-r md:border-b-0 md:py-6"
+		class="flex items-center justify-between gap-4 border-b border-line bg-surface px-4 py-3 max-sm:gap-1 md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:flex-col md:items-stretch md:border-r md:border-b-0 md:py-6"
 	>
-		<div class="flex items-center gap-4 md:flex-col md:items-stretch md:gap-6">
+		<div class="flex items-center gap-4 max-sm:gap-2 md:flex-col md:items-stretch md:gap-6">
 			<p class="font-semibold md:px-3">Qihuahua VM</p>
-			<nav aria-label="Main" class="flex gap-1 md:flex-col">
+			<nav aria-label="Main" class="flex gap-1 max-sm:gap-0 md:flex-col">
 				{#each links as { href, label, icon: Icon } (href)}
 					<a
 						{href}

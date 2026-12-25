@@ -65,8 +65,21 @@ export interface GameServer {
 	lastSavedAt: string | null;
 }
 
+/** "at" is when it started, or when it is planned to start. */
+export interface Maintenance {
+	state: 'running' | 'planned';
+	at: string;
+}
+
 export type GameServers =
-	{ status: 'available'; collectedAt: string; servers: GameServer[] } | { status: 'unavailable' };
+	| {
+			status: 'available';
+			collectedAt: string;
+			/** Applies to every game server. */
+			maintenance: Maintenance | null;
+			servers: GameServer[];
+	  }
+	| { status: 'unavailable' };
 
 export type BackupState = 'ok' | 'late' | 'failed' | 'none' | 'unknown';
 
@@ -85,10 +98,54 @@ export interface Traffic {
 	countedSince: string;
 }
 
+export type MaintenanceOutcome = 'done' | 'postponed' | 'backup-failed' | 'game-failed' | 'failed';
+
+export interface Updates {
+	/** Null when the VM has not checked recently. */
+	waiting: number | null;
+	checkedAt: string;
+	rebootRequired: boolean;
+	last: { startedAt: string; finishedAt: string; outcome: MaintenanceOutcome } | null;
+}
+
 /** Null means there is no reading. */
 export interface AdminOverview {
 	backups: Backup[] | null;
 	traffic: Traffic | null;
+	updates: Updates | null;
+}
+
+export interface ResourceUse {
+	id: string;
+	name: string;
+	cpuPercent: number | null;
+	memoryBytes: number;
+	cacheBytes: number;
+}
+
+/** Null means the value could not be measured. */
+export interface GameMemory {
+	memoryBytes: number | null;
+	cacheBytes: number | null;
+	/** Average soon after the last start. */
+	startMemoryBytes: number | null;
+}
+
+export type OutageTarget = 'vm' | 'backend' | 'website' | 'corekeeper';
+export type OutageCause =
+	'maintenance' | 'updates' | 'release' | 'crash' | 'reboot' | 'vm' | 'admin' | 'unknown';
+
+export interface Outage {
+	target: OutageTarget;
+	startedAt: string;
+	/** Null while it is still down. */
+	endedAt: string | null;
+	cause: OutageCause;
+}
+
+export interface OutageHistory {
+	recordedSince: string | null;
+	outages: Outage[];
 }
 
 export interface LogEntry {
@@ -203,6 +260,24 @@ export interface Deployments {
 export async function getDeployments(fresh = false): Promise<Deployments> {
 	const response = await request(`/admin/deployments${fresh ? '?fresh=1' : ''}`, fetch, undefined);
 	return (await response.json()) as Deployments;
+}
+
+/** Admin only. Null while there are no readings. */
+export async function getResources(): Promise<ResourceUse[] | null> {
+	const response = await request('/admin/resources', fetch);
+	return ((await response.json()) as { services: ResourceUse[] | null }).services;
+}
+
+/** Admin only. */
+export async function getOutages(): Promise<OutageHistory> {
+	const response = await request('/admin/outages', fetch);
+	return (await response.json()) as OutageHistory;
+}
+
+/** Admin only. */
+export async function getGameMemory(id: string): Promise<GameMemory> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/memory`, fetch);
+	return (await response.json()) as GameMemory;
 }
 
 export type GameAction = 'start' | 'stop' | 'restart';
