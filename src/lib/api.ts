@@ -148,6 +148,14 @@ export interface OutageHistory {
 	outages: Outage[];
 }
 
+/** What visitors may see. The other reasons are only in OutageHistory. */
+export interface GameOutage {
+	startedAt: string;
+	/** Null while it is still down. */
+	endedAt: string | null;
+	planned: boolean;
+}
+
 export interface LogEntry {
 	id: number;
 	at: string;
@@ -221,6 +229,12 @@ export async function getGameHistory(
 	const path = `/public/games/${encodeURIComponent(id)}/history?range=${range}`;
 	const response = await request(path, fetch);
 	return (await response.json()) as History<GameHistoryPoint>;
+}
+
+/** The past 30 days, newest first. */
+export async function getGameOutages(id: string): Promise<{ outages: GameOutage[] }> {
+	const response = await request(`/public/games/${encodeURIComponent(id)}/outages`, fetch);
+	return (await response.json()) as { outages: GameOutage[] };
 }
 
 /** Admin only. */

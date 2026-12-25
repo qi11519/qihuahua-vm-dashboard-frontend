@@ -10,6 +10,7 @@ The web interface for a personal dashboard that monitors and manages a self-host
 - **New version notice:** an open page says when a new version is ready and offers to refresh.
 - **Server overview:** live CPU, memory, disk, network, uptime and service status.
 - **Monitoring history:** CPU, memory, disk and network charts for the past hour, day or 7 days.
+- **Game server downtime:** when a game server was down over the past 30 days and for how long.
 - **Game server controls:** start, stop and restart a game server and copy its game ID, for the administrator.
 - **Backups and traffic:** backup status and monthly traffic use, for the administrator.
 - **Deployments:** live progress and recent results of the project's own releases, for the administrator.

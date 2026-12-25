@@ -17,6 +17,7 @@
 	} from '#lib/api.ts';
 	import { chartPeriod, niceMaxBytes, niceMaxCount } from '#lib/chart.ts';
 	import GameControls from '#lib/components/GameControls.svelte';
+	import GameDowntime from '#lib/components/GameDowntime.svelte';
 	import GameMemoryCards from '#lib/components/GameMemoryCards.svelte';
 	import HistoryTable from '#lib/components/HistoryTable.svelte';
 	import LineChart from '#lib/components/LineChart.svelte';
@@ -238,6 +239,10 @@
 				])}
 		/>
 	{/if}
+
+	{#key server.id}
+		<GameDowntime id={server.id} />
+	{/key}
 
 	{#if data.session}
 		<section class="mt-6">
