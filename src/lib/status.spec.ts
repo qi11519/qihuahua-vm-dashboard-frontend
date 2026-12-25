@@ -19,7 +19,8 @@ const games = (state: GameState, maintenance: Maintenance | null = null): GameSe
 			cpuPercent: null,
 			memoryBytes: null,
 			players: null,
-			lastSavedAt: null
+			lastSavedAt: null,
+			lastBackedUpAt: null
 		}
 	]
 });

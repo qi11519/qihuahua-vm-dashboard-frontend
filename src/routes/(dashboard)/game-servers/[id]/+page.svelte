@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Archive from '@lucide/svelte/icons/archive';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Cpu from '@lucide/svelte/icons/cpu';
@@ -92,6 +93,13 @@
 	const runningFor = $derived(
 		server?.runningSince && updatedAt
 			? formatDuration((Date.parse(updatedAt) - Date.parse(server.runningSince)) / 1000)
+			: null
+	);
+	const backedUpAgo = $derived(
+		server?.lastBackedUpAt && updatedAt
+			? formatDuration(
+					Math.max(0, Date.parse(updatedAt) - Date.parse(server.lastBackedUpAt)) / 1000
+				)
 			: null
 	);
 	const loadLog = (instance: string | undefined, afterId: number) =>
@@ -191,6 +199,12 @@
 			icon={Save}
 			value={server.lastSavedAt && formatTime(server.lastSavedAt)}
 			detail="the game saves while people are playing"
+		/>
+		<StatCard
+			label="Last world backup"
+			icon={Archive}
+			value={backedUpAgo && `${backedUpAgo} ago`}
+			detail={server.lastBackedUpAt && formatTime(server.lastBackedUpAt)}
 		/>
 	</div>
 

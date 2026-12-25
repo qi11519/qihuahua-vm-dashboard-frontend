@@ -65,6 +65,7 @@ export interface GameServer {
 	memoryBytes: number | null;
 	players: string[] | null;
 	lastSavedAt: string | null;
+	lastBackedUpAt: string | null;
 }
 
 /** "at" is when it started, or when it is planned to start. */
