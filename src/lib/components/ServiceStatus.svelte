@@ -21,7 +21,13 @@
 	const Icon = $derived(look.icon);
 </script>
 
-<span class="flex items-center gap-2 text-sm">
-	<span class={look.color}><Icon size={16} /></span>
-	{look.label}
+<span
+	class={[
+		'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-current/40 bg-current/10 py-0.5 pr-3 pl-2 text-sm font-medium whitespace-nowrap',
+		look.color
+	]}
+>
+	<span class={[state === 'changing' && 'motion-safe:animate-spin']}><Icon size={14} /></span>
+	<!-- A little lighter than the icon, so it stays easy to read. -->
+	<span class="text-[color-mix(in_oklab,currentColor_75%,white)]">{look.label}</span>
 </span>
