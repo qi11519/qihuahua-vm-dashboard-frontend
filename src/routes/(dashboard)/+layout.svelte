@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ChartLine from '@lucide/svelte/icons/chart-line';
+	import Container from '@lucide/svelte/icons/container';
+	import Database from '@lucide/svelte/icons/database';
 	import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
 	import HistoryIcon from '@lucide/svelte/icons/history';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
@@ -30,7 +32,9 @@
 		{ href: resolve('/(dashboard)/maintenance'), label: 'Maintenance', icon: Wrench },
 		{ href: resolve('/(dashboard)/history'), label: 'History', icon: HistoryIcon },
 		{ href: resolve('/(dashboard)/deployments'), label: 'Deployments', icon: Rocket },
-		{ href: resolve('/(dashboard)/terminal'), label: 'Terminal', icon: SquareTerminal }
+		{ href: resolve('/(dashboard)/terminal'), label: 'Terminal', icon: SquareTerminal },
+		{ href: resolve('/(dashboard)/database'), label: 'Database', icon: Database },
+		{ href: resolve('/(dashboard)/docker'), label: 'Docker', icon: Container }
 	];
 
 	/** Only used on small screens, where the menu is folded away. */

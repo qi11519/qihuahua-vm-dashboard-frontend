@@ -326,6 +326,50 @@ export async function getResources(): Promise<ResourceUse[] | null> {
 	return ((await response.json()) as { services: ResourceUse[] | null }).services;
 }
 
+export interface Database {
+	/** Null while there are no readings. */
+	service: Service | null;
+	backup: Backup | null;
+	details: {
+		version: string;
+		startedAt: string;
+		sizeBytes: number;
+		connections: { used: number; limit: number };
+		tables: { name: string; rows: number; sizeBytes: number }[];
+	};
+}
+
+/** Admin only. */
+export async function getDatabase(): Promise<Database> {
+	const response = await request('/admin/database', fetch);
+	return (await response.json()) as Database;
+}
+
+export interface Container {
+	name: string;
+	image: string;
+	state: ServiceState;
+	runningSince: string | null;
+	stoppedAt: string | null;
+	restarts: number;
+	builtAt: string | null;
+	cpuPercent: number | null;
+	memoryBytes: number | null;
+}
+
+export interface Docker {
+	/** Null while there are no readings. */
+	service: Service | null;
+	/** Null before the VM shares them. */
+	details: { version: string; checkedAt: string; containers: Container[] } | null;
+}
+
+/** Admin only. */
+export async function getDocker(): Promise<Docker> {
+	const response = await request('/admin/docker', fetch);
+	return (await response.json()) as Docker;
+}
+
 /** Admin only. */
 export async function getOutages(): Promise<OutageHistory> {
 	const response = await request('/admin/outages', fetch);
