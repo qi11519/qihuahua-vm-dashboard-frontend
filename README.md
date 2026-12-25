@@ -13,6 +13,7 @@ The web interface for a personal dashboard that monitors and manages a self-host
 - **Deployments:** live progress and recent results of the project's own releases, for the administrator.
 - **History:** restarts and downtime of the server, website, backend and game server, with the cause when known, for the administrator.
 - **Service details:** memory, file cache and CPU of each service, for the administrator.
+- **Maintenance:** software updates, backups and a reboot button for the server, for the administrator.
 - **Maintenance notice:** tells players when a software update is planned or running.
 - **Terminal:** a live, read-only view of the backend's messages, for the administrator.
 - **Game servers:** a list of game servers, each with its own page for players, CPU, memory and history.

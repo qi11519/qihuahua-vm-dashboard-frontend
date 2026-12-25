@@ -5,7 +5,7 @@
 	import MemoryStick from '@lucide/svelte/icons/memory-stick';
 	import Network from '@lucide/svelte/icons/network';
 	import { getOverview, type AvailableOverview } from '#lib/api.ts';
-	import AdminCards from '#lib/components/AdminCards.svelte';
+	import AttentionBox from '#lib/components/AttentionBox.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
@@ -47,6 +47,10 @@
 		<p class="text-sm text-muted">Updated {formatTime(overview.collectedAt)}</p>
 	{/if}
 </header>
+
+{#if data.session}
+	<AttentionBox />
+{/if}
 
 {#if problem}
 	<ProblemNotice text={overview ? `${problem} Showing the last known values.` : problem} />
@@ -119,8 +123,4 @@
 	</section>
 {:else if !problem}
 	<p class="text-muted">Loading…</p>
-{/if}
-
-{#if data.session}
-	<AdminCards />
 {/if}

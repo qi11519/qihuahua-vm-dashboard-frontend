@@ -5,7 +5,6 @@
 	import Cpu from '@lucide/svelte/icons/cpu';
 	import MemoryStick from '@lucide/svelte/icons/memory-stick';
 	import Save from '@lucide/svelte/icons/save';
-	import Users from '@lucide/svelte/icons/users';
 	import {
 		getGameHistory,
 		getGameLogs,
@@ -134,48 +133,10 @@
 		{/key}
 	{/if}
 
-	<div class={['grid gap-4 sm:grid-cols-2 xl:grid-cols-3', problem && 'opacity-60']}>
-		<StatCard
-			label="Players"
-			icon={Users}
-			value={server.players && String(server.players.length)}
-			detail={server.players && 'online now'}
-		/>
-		<StatCard
-			label="CPU"
-			icon={Cpu}
-			value={server.cpuPercent === null ? null : formatPercent(server.cpuPercent)}
-			percent={server.cpuPercent}
-			detail="of the whole VM"
-		/>
-		<StatCard
-			label="Memory"
-			icon={MemoryStick}
-			value={server.memoryBytes === null ? null : formatBytes(server.memoryBytes)}
-			detail="used by the game, without file cache"
-		/>
-		<StatCard
-			label="Running for"
-			icon={Clock}
-			value={runningFor}
-			detail={server.runningSince && `since ${formatTime(server.runningSince)}`}
-		/>
-		<StatCard
-			label="Last world save"
-			icon={Save}
-			value={server.lastSavedAt && formatTime(server.lastSavedAt)}
-			detail="the game saves while people are playing"
-		/>
-	</div>
-
-	{#if data.session}
-		{#key server.id}
-			<GameMemoryCards id={server.id} />
-		{/key}
-	{/if}
-
-	<section class={['mt-8', problem && 'opacity-60']}>
-		<h2 class="mb-4 text-lg font-semibold">Players online</h2>
+	<section class={[problem && 'opacity-60']}>
+		<h2 class="mb-4 text-lg font-semibold">
+			Players online{server.players?.length ? ` (${server.players.length})` : ''}
+		</h2>
 		{#if server.players?.length}
 			<ul class="divide-y divide-line rounded-xl border border-line bg-surface">
 				<!-- Two players can share a name, so the position is the key. -->
@@ -190,8 +151,42 @@
 		{/if}
 	</section>
 
+	<h2 class="mt-8 mb-4 text-lg font-semibold">Usage</h2>
+	<div class={['grid gap-4 sm:grid-cols-2 xl:grid-cols-3', problem && 'opacity-60']}>
+		<StatCard
+			label="CPU"
+			icon={Cpu}
+			value={server.cpuPercent === null ? null : formatPercent(server.cpuPercent)}
+			percent={server.cpuPercent}
+			detail="of the whole VM"
+		/>
+		<StatCard
+			label="Memory"
+			icon={MemoryStick}
+			value={server.memoryBytes === null ? null : formatBytes(server.memoryBytes)}
+			detail="used by the game, without file cache"
+		/>
+		{#if data.session}
+			{#key server.id}
+				<GameMemoryCards id={server.id} />
+			{/key}
+		{/if}
+		<StatCard
+			label="Running for"
+			icon={Clock}
+			value={runningFor}
+			detail={server.runningSince && `since ${formatTime(server.runningSince)}`}
+		/>
+		<StatCard
+			label="Last world save"
+			icon={Save}
+			value={server.lastSavedAt && formatTime(server.lastSavedAt)}
+			detail="the game saves while people are playing"
+		/>
+	</div>
+
 	<div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-lg font-semibold">History</h2>
+		<h2 class="text-lg font-semibold">Charts</h2>
 		<RangePicker bind:value={range} />
 	</div>
 	{#if historyProblem}

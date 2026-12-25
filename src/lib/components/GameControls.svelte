@@ -13,6 +13,7 @@
 		type GameAction,
 		type GameServer
 	} from '#lib/api.ts';
+	import PlayersWarning from '#lib/components/PlayersWarning.svelte';
 	import { startPolling } from '#lib/polling.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
@@ -32,7 +33,8 @@
 			label: 'Restart',
 			doing: 'Backing up the world, then restarting…',
 			done: 'restarted'
-		}
+		},
+		reboot: { label: 'Reboot', doing: 'Rebooting the VM…', done: 'rebooted' }
 	};
 	const problems = {
 		'backup-failed': 'The world backup failed, so nothing was changed.',
@@ -109,7 +111,6 @@
 	const busy = $derived(sending || status?.running != null || server.state === 'changing');
 	const canStart = $derived(server.state === 'stopped' || server.state === 'failed');
 	const canStop = $derived(server.state === 'running');
-	const players = $derived(server.players ?? []);
 
 	const button =
 		'flex cursor-pointer items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm hover:bg-line disabled:cursor-not-allowed disabled:opacity-40';
@@ -164,16 +165,7 @@
 			{server.name}?
 		</h2>
 		{#if asking !== 'start'}
-			<p class="mt-3 text-sm">
-				{#if server.players === null}
-					The player list is unavailable. Anyone playing will be disconnected.
-				{:else if players.length === 0}
-					Nobody is online.
-				{:else}
-					<strong>{players.join(', ')}</strong>
-					{players.length === 1 ? 'is' : 'are'} online and will be disconnected.
-				{/if}
-			</p>
+			<PlayersWarning players={server.players} />
 			<p class="mt-2 text-sm text-muted">The world is backed up first.</p>
 		{/if}
 		<div class="mt-6 flex justify-end gap-3">

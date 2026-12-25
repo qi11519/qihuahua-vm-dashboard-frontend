@@ -281,13 +281,14 @@ export async function getGameMemory(id: string): Promise<GameMemory> {
 }
 
 export type GameAction = 'start' | 'stop' | 'restart';
+export type ControlAction = GameAction | 'reboot';
 export type ActionOutcome = 'done' | 'backup-failed' | 'busy' | 'failed' | 'unknown';
 
 export interface ControlStatus {
 	/** False on a development backend, which never controls the real game. */
 	enabled: boolean;
-	running: { action: GameAction; startedAt: string } | null;
-	last: { action: GameAction; outcome: ActionOutcome; finishedAt: string } | null;
+	running: { action: ControlAction; startedAt: string } | null;
+	last: { action: ControlAction; outcome: ActionOutcome; finishedAt: string } | null;
 }
 
 /** Admin only. */
@@ -303,6 +304,18 @@ export async function startGameAction(id: string, action: GameAction): Promise<C
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ action })
 	});
+	return (await response.json()) as ControlStatus;
+}
+
+/** Admin only. */
+export async function getVmControlStatus(): Promise<ControlStatus> {
+	const response = await request('/admin/vm/control', fetch);
+	return (await response.json()) as ControlStatus;
+}
+
+/** Admin only. Answers at once; the backup and reboot go on in the background. */
+export async function rebootVm(): Promise<ControlStatus> {
+	const response = await request('/admin/vm/reboot', fetch, { method: 'POST' });
 	return (await response.json()) as ControlStatus;
 }
 

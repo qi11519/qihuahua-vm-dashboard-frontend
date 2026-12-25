@@ -19,7 +19,7 @@
 </script>
 
 <section class="rounded-xl border border-line bg-surface p-5" aria-labelledby="updates">
-	<h3 id="updates" class="text-sm text-muted">Ubuntu updates</h3>
+	<h2 id="updates" class="text-sm text-muted">Ubuntu updates</h2>
 	{#if !updates}
 		<p class="mt-3 text-xl text-muted">Unavailable</p>
 	{:else}
@@ -27,9 +27,6 @@
 			<p class="mt-3 text-xl text-warning">Not checked recently</p>
 		{:else}
 			<p class="mt-3 text-xl font-semibold">{waiting}</p>
-		{/if}
-		{#if updates.rebootRequired}
-			<p class="mt-2 text-sm text-warning">The VM needs a reboot to finish an update.</p>
 		{/if}
 		{#if updates.last}
 			<p class="mt-2 text-sm text-muted">

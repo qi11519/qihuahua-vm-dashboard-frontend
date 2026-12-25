@@ -115,7 +115,11 @@
 					<li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4">
 						<div>
 							<p>{names[target]}</p>
-							<p class="text-sm text-muted">{causes[cause]}</p>
+							<p class="text-sm text-muted">
+								{target === 'vm' && cause === 'admin'
+									? 'Rebooted from this dashboard'
+									: causes[cause]}
+							</p>
 						</div>
 						<div class="sm:text-right">
 							<p class={[!endedAt && 'text-critical']}>

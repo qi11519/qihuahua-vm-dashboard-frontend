@@ -5,8 +5,13 @@
 	import LineChart from '#lib/components/LineChart.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import RangePicker from '#lib/components/RangePicker.svelte';
+	import ResourceTable from '#lib/components/ResourceTable.svelte';
+	import TrafficCard from '#lib/components/TrafficCard.svelte';
 	import { formatBytes, formatPercent, formatTime, orNoReading } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	let range = $state<HistoryRange>('1h');
 	let history = $state.raw<History>();
@@ -115,4 +120,13 @@
 	/>
 {:else if !problem}
 	<p class="text-muted">Loading…</p>
+{/if}
+
+{#if data.session}
+	<section class="mt-8" aria-labelledby="usage">
+		<h2 id="usage" class="text-lg font-semibold">Usage details</h2>
+		<p class="mt-1 mb-4 text-sm text-muted">Only you can see this.</p>
+		<TrafficCard />
+		<ResourceTable />
+	</section>
 {/if}
