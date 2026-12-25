@@ -381,12 +381,22 @@ export async function getControlStatus(id: string): Promise<ControlStatus> {
 	return (await response.json()) as ControlStatus;
 }
 
+/** Needed to start a game while others are on. They are stopped first. */
+export interface Replace {
+	games: string[];
+	confirm: string;
+}
+
 /** Admin only. Answers at once; the action goes on in the background. */
-export async function startGameAction(id: string, action: GameAction): Promise<ControlStatus> {
+export async function startGameAction(
+	id: string,
+	action: GameAction,
+	replace?: Replace
+): Promise<ControlStatus> {
 	const response = await request(`/admin/games/${encodeURIComponent(id)}/actions`, fetch, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ action })
+		body: JSON.stringify({ action, replace })
 	});
 	return (await response.json()) as ControlStatus;
 }

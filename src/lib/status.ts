@@ -1,4 +1,4 @@
-import type { GameServers, GameState, Service } from './api.ts';
+import type { GameServer, GameServers, GameState, Service } from './api.ts';
 
 export interface Status {
 	level: 'good' | 'busy' | 'down' | 'unknown';
@@ -8,6 +8,13 @@ export interface Status {
 function list(names: string[]): string {
 	if (names.length < 2) return names.join('');
 	return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+const offStates: GameState[] = ['stopped', 'failed', 'not-installed'];
+
+/** Only one should be on at a time. An unknown state counts as on, to be careful. */
+export function gamesOn(servers: GameServer[]): GameServer[] {
+	return servers.filter(({ state }) => !offStates.includes(state));
 }
 
 /** One line for everyone: is it all up? Says "unknown" rather than guessing. */
@@ -22,7 +29,11 @@ export function describeStatus(services: Service[], games: GameServers): Status 
 		return { level: 'busy', text: 'Maintenance: game servers are paused and will be back soon' };
 	}
 	const all = [...servers, ...services];
-	const down = named(all, ['stopped', 'failed', 'not-installed']);
+	// Games take turns, so one that is switched off is not a problem.
+	const down = [
+		...named(servers, ['failed', 'not-installed']),
+		...named(services, ['stopped', 'failed', 'not-installed'])
+	];
 	if (down.length > 0) {
 		return { level: 'down', text: `${list(down)} ${down.length === 1 ? 'is' : 'are'} down` };
 	}
@@ -40,5 +51,6 @@ export function describeStatus(services: Service[], games: GameServers): Status 
 	if (games.status === 'unavailable' || all.some(({ state }) => state === 'unknown')) {
 		return { level: 'unknown', text: 'Some statuses are unknown right now' };
 	}
-	return { level: 'good', text: 'Everything is running' };
+	const text = gamesOn(servers).length > 0 ? 'Everything is running' : 'All services are running';
+	return { level: 'good', text };
 }

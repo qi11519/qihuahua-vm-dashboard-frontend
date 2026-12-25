@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
 	import { getGameServers, type GameServer, type Maintenance } from '#lib/api.ts';
 	import MaintenanceLabel from '#lib/components/MaintenanceLabel.svelte';
 	import ProblemNotice from '#lib/components/ProblemNotice.svelte';
 	import ServiceStatus from '#lib/components/ServiceStatus.svelte';
 	import { formatTime, playersOnline } from '#lib/format.ts';
 	import { startPolling } from '#lib/polling.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	let servers = $state.raw<GameServer[]>();
 	let maintenance = $state.raw<Maintenance | null>(null);
@@ -48,6 +52,19 @@
 {#if maintenance}
 	<MaintenanceLabel {maintenance} />
 {/if}
+
+<div class="mb-4 flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+	<span class="mt-0.5 shrink-0 text-accent"><Gamepad2 size={18} /></span>
+	<div>
+		<p class="font-semibold">One game at a time</p>
+		<p class="text-sm text-muted">
+			Only one server is live at once, so it gets the VM's full power.
+			{data.session
+				? 'Starting another one switches over, after you confirm.'
+				: 'Want to play another? Ask the admin to switch.'}
+		</p>
+	</div>
+</div>
 
 {#if servers}
 	<ul class={['space-y-3', problem && 'opacity-60']}>
