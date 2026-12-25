@@ -27,13 +27,16 @@
 	let now = $state(Date.now());
 
 	const LATE_AFTER_MS = 10 * 60_000;
+	const FAILED = 'The VM could not be rebooted. Check that Core Keeper is running.';
 	const problems = {
 		'backup-failed': 'The world backup failed, so the VM was not rebooted.',
 		busy: 'An update, release or other action is running. Try again later.',
-		failed: 'The VM could not be rebooted. Check that Core Keeper is running.',
-		// Only for restoring a world.
-		invalid: 'The VM could not be rebooted. Check that Core Keeper is running.',
-		undone: 'The VM could not be rebooted. Check that Core Keeper is running.',
+		failed: FAILED,
+		// Only for restoring a world or updating a game.
+		invalid: FAILED,
+		undone: FAILED,
+		'download-failed': FAILED,
+		'up-to-date': FAILED,
 		unknown: 'No answer from the VM. Check its status.'
 	};
 

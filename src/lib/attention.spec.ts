@@ -14,6 +14,13 @@ describe('needs attention', () => {
 		expect(findAttention({ backups: null, traffic: null, updates: null })).toEqual([]);
 	});
 
+	it('mentions a new game version', () => {
+		const gameUpdates = [{ id: 'corekeeper', name: 'Core Keeper' }];
+		expect(findAttention({ ...good, gameUpdates })).toEqual([
+			{ text: 'A new Core Keeper version is out', page: 'game-servers' }
+		]);
+	});
+
 	it('lists each problem with the page that solves it', () => {
 		const items = findAttention({
 			backups: [{ id: 'a', name: 'World', state: 'failed', savedAt: null, sizeBytes: null }],

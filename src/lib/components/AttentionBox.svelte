@@ -6,6 +6,12 @@
 	import { findAttention, type AttentionItem } from '#lib/attention.ts';
 	import { startPolling } from '#lib/polling.ts';
 
+	const links = {
+		maintenance: resolve('/(dashboard)/maintenance'),
+		monitoring: resolve('/(dashboard)/monitoring'),
+		'game-servers': resolve('/(dashboard)/game-servers')
+	};
+
 	let items = $state.raw<AttentionItem[]>([]);
 
 	$effect(() =>
@@ -29,9 +35,7 @@
 			{#each items as { text, page } (text)}
 				<li>
 					<a
-						href={page === 'maintenance'
-							? resolve('/(dashboard)/maintenance')
-							: resolve('/(dashboard)/monitoring')}
+						href={links[page]}
 						class="flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-line"
 					>
 						{text}

@@ -13,6 +13,7 @@ The web interface for a personal dashboard that monitors and manages a self-host
 - **Monitoring history:** CPU, memory, disk and network charts for the past hour, day or 7 days.
 - **World backups:** when each backup of a game world was made, and a button to restore one, for the administrator.
 - **One game server at a time:** the overview shows which game is on and how many people are playing. Switching to another game needs an extra confirmation.
+- **Game updates:** a notice when a new version of a game server is out, and a button to install it, for the administrator.
 - **Game server downtime:** when a game server was down over the past 30 days and for how long, and when its world was last backed up.
 - **Game server controls:** start, stop and restart a game server and copy its game ID, for the administrator.
 - **Backups and traffic:** backup status and monthly traffic use, for the administrator.

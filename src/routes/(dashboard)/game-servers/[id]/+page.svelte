@@ -20,6 +20,7 @@
 	import GameControls from '#lib/components/GameControls.svelte';
 	import GameDowntime from '#lib/components/GameDowntime.svelte';
 	import GameMemoryCards from '#lib/components/GameMemoryCards.svelte';
+	import GameUpdate from '#lib/components/GameUpdate.svelte';
 	import HistoryTable from '#lib/components/HistoryTable.svelte';
 	import LineChart from '#lib/components/LineChart.svelte';
 	import LogScreen from '#lib/components/LogScreen.svelte';
@@ -146,6 +147,7 @@
 
 	{#if data.session}
 		{#key server.id}
+			<GameUpdate {server} />
 			<GameControls {server} />
 		{/key}
 	{/if}

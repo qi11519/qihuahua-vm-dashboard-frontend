@@ -45,6 +45,11 @@
 			doing: 'Backing up the world, then restoring the older one. This can take a few minutes…',
 			done: 'world restored'
 		},
+		update: {
+			label: 'Update',
+			doing: 'Downloading the new version, then updating. This can take a while…',
+			done: 'updated'
+		},
 		reboot: { label: 'Reboot', doing: 'Rebooting the VM…', done: 'rebooted' }
 	};
 	const problems = {
@@ -52,6 +57,8 @@
 		busy: 'Another action was still running.',
 		invalid: 'This backup is missing or damaged, so nothing was changed.',
 		undone: 'The restored world did not load, so the world from before is back.',
+		'download-failed': 'The new version could not be downloaded, so nothing was changed.',
+		'up-to-date': 'The newest version was already installed, so nothing was changed.',
 		failed: 'The server did not respond as expected. Check its status.',
 		unknown: 'No answer from the server. Check its status.'
 	};
@@ -63,7 +70,13 @@
 			if (finished.outcome === 'done') {
 				toast.show(`${server.name} ${words[finished.action].done}`);
 			} else {
-				toast.show(problems[finished.outcome], 'problem');
+				const undoneUpdate = finished.action === 'update' && finished.outcome === 'undone';
+				toast.show(
+					undoneUpdate
+						? 'The new version did not load, so the old version and world are back.'
+						: problems[finished.outcome],
+					'problem'
+				);
 			}
 		}
 		status = next;

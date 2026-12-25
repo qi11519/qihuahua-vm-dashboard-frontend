@@ -116,6 +116,8 @@ export interface AdminOverview {
 	backups: Backup[] | null;
 	traffic: Traffic | null;
 	updates: Updates | null;
+	/** Games with a new version. Missing on an older backend. */
+	gameUpdates?: { id: string; name: string }[];
 }
 
 export interface ResourceUse {
@@ -383,9 +385,17 @@ export async function getGameMemory(id: string): Promise<GameMemory> {
 }
 
 export type GameAction = 'start' | 'stop' | 'restart';
-export type ControlAction = GameAction | 'reboot' | 'restore';
+export type ControlAction = GameAction | 'reboot' | 'restore' | 'update';
 export type ActionOutcome =
-	'done' | 'backup-failed' | 'busy' | 'failed' | 'invalid' | 'undone' | 'unknown';
+	| 'done'
+	| 'backup-failed'
+	| 'busy'
+	| 'failed'
+	| 'invalid'
+	| 'undone'
+	| 'download-failed'
+	| 'up-to-date'
+	| 'unknown';
 
 export interface WorldBackup {
 	id: string;
@@ -397,6 +407,30 @@ export interface WorldBackup {
 export async function getWorldBackups(id: string): Promise<{ backups: WorldBackup[] | null }> {
 	const response = await request(`/admin/games/${encodeURIComponent(id)}/backups`, fetch);
 	return (await response.json()) as { backups: WorldBackup[] | null };
+}
+
+export interface GameVersion {
+	installedAt: string | null;
+	releasedAt: string | null;
+	checkedAt: string;
+	/** Null when Steam was not checked recently. */
+	updateAvailable: boolean | null;
+}
+
+/** Admin only. Null before the VM asks Steam. */
+export async function getGameVersion(id: string): Promise<GameVersion | null> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/version`, fetch);
+	return ((await response.json()) as { version: GameVersion | null }).version;
+}
+
+/** Admin only. Answers at once; the update goes on in the background. */
+export async function updateGame(id: string, confirm: string): Promise<ControlStatus> {
+	const response = await request(`/admin/games/${encodeURIComponent(id)}/update`, fetch, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ confirm })
+	});
+	return (await response.json()) as ControlStatus;
 }
 
 /** Admin only. Answers at once; the restore goes on in the background. */
